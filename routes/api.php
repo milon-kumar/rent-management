@@ -12,6 +12,7 @@ Route::middleware('auth:sanctum')->group(function () {
 
     Route::apiResource('buildings', App\Http\Controllers\Api\BuildingController::class);
     Route::apiResource('units', App\Http\Controllers\Api\UnitController::class);
+    Route::post('tenants/{tenant}/update', [App\Http\Controllers\Api\TenantController::class, 'update']);
     Route::apiResource('tenants', App\Http\Controllers\Api\TenantController::class);
     Route::get('tenants/{tenant}/invoices', [App\Http\Controllers\Api\TenantController::class, 'invoices']);
     Route::get('tenants/{tenant}/payments', [App\Http\Controllers\Api\TenantController::class, 'payments']);
@@ -28,6 +29,8 @@ Route::middleware('auth:sanctum')->group(function () {
 
     Route::get('reports', [App\Http\Controllers\Api\ReportController::class, 'index']);
     Route::get('reports/export', [App\Http\Controllers\Api\ReportController::class, 'export']);
+
+    Route::get('collections', [App\Http\Controllers\Api\CollectionsController::class, 'index']);
 
     Route::get('dashboard', [App\Http\Controllers\Api\DashboardController::class, 'index']);
 

@@ -2,15 +2,18 @@ import { useState, useEffect } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { api } from '../../services/api';
 import { formatDate, formatMonth } from '../../utils/format';
+import { PaymentModal } from '../../components/forms/PaymentModal';
 
 export function InvoiceDetail() {
     const { id } = useParams();
     const [invoice, setInvoice] = useState(null);
     const [loading, setLoading] = useState(true);
+    const [paymentModalOpen, setPaymentModalOpen] = useState(false);
 
-    useEffect(() => {
+    const fetchInvoice = () => {
         api.get('/invoices/' + id).then(({ data }) => { setInvoice(data); setLoading(false); }).catch(() => setLoading(false));
-    }, [id]);
+    };
+    useEffect(() => { setLoading(true); fetchInvoice(); }, [id]);
 
     if (loading) return <div className="p-8 text-center text-slate-500">Loading...</div>;
     if (!invoice) return <div className="p-8 text-center text-slate-500">Invoice not found.</div>;
@@ -26,7 +29,12 @@ export function InvoiceDetail() {
             </div>
             <div className="flex flex-wrap items-center justify-between gap-4">
                 <h1 className="text-2xl font-bold text-slate-900">Invoice #{invoice.id} – {formatMonth(invoice.month)}</h1>
-                <Link to={'/invoices/' + id + '/edit'} className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700">Edit</Link>
+                <div className="flex gap-2">
+                    {(invoice.due ?? 0) > 0 && (
+                        <button type="button" onClick={() => setPaymentModalOpen(true)} className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-700">Add payment</button>
+                    )}
+                    <Link to={'/invoices/' + id + '/edit'} className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700">Edit</Link>
+                </div>
             </div>
             <div className="bg-white rounded-xl border border-slate-200 p-6">
                 <h2 className="font-semibold text-slate-900 mb-3">Bill breakdown</h2>
@@ -58,6 +66,7 @@ export function InvoiceDetail() {
                     </table>
                 ) : <p className="p-4 text-slate-500 text-sm">No payments for this invoice.</p>}
             </div>
+            <PaymentModal open={paymentModalOpen} tenantId={invoice.tenant_id} invoiceId={invoice.id} type="rent" onSuccess={fetchInvoice} onClose={() => setPaymentModalOpen(false)} />
         </div>
     );
 }

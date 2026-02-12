@@ -1,6 +1,13 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useNavigate, Link, useParams } from 'react-router-dom';
 import { api } from '../../services/api';
+
+const RELATION_OPTIONS = [
+    { value: 'tenant', label: 'Tenant' },
+    { value: 'owner', label: 'Owner' },
+    { value: 'family_member', label: 'Family Member' },
+    { value: 'other', label: 'Other' },
+];
 
 export function TenantEdit() {
     const { id } = useParams();
@@ -10,10 +17,19 @@ export function TenantEdit() {
     const [units, setUnits] = useState([]);
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState('');
+    const photoInputRef = useRef(null);
+    const nidInputRef = useRef(null);
     const [form, setForm] = useState({
-        building_id: '', unit_id: '', name: '', profession: '', work_location: '', family_members: '',
-        advance_required: '0', rent_start_date: '', agreement_start: '', agreement_end: '', status: 'active', note: '',
+        building_id: '', unit_id: '', name: '', nid_number: '', phone1: '', phone2: '',
+        profession: '', work_location: '', family_members: '0', advance_required: '0',
+        rent_start_date: '', agreement_start: '', agreement_end: '', status: 'active',
+        relation_status: 'tenant', note: '',
     });
+    const [photoFiles, setPhotoFiles] = useState([]);
+    const [photoPreviews, setPhotoPreviews] = useState([]);
+    const [nidFile, setNidFile] = useState(null);
+    const [nidPreview, setNidPreview] = useState(null);
+    const [currentNidUrl, setCurrentNidUrl] = useState(null);
 
     useEffect(() => {
         api.get('/buildings?per_page=100').then(({ data }) => setBuildings(data.data || []));
@@ -23,26 +39,29 @@ export function TenantEdit() {
             setForm({
                 building_id: String(data.building_id),
                 unit_id: String(data.unit_id),
-                name: data.name,
+                name: data.name || '',
+                nid_number: data.nid_number || '',
+                phone1: data.phone1 || '',
+                phone2: data.phone2 || '',
                 profession: data.profession || '',
                 work_location: data.work_location || '',
-                family_members: data.family_members != null ? String(data.family_members) : '',
+                family_members: data.family_members != null ? String(data.family_members) : '0',
                 advance_required: String(data.advance_required ?? 0),
                 rent_start_date: data.rent_start_date?.slice(0, 10) || '',
                 agreement_start: data.agreement_start?.slice(0, 10) || '',
                 agreement_end: data.agreement_end?.slice(0, 10) || '',
-                status: data.status,
+                status: data.status || 'active',
+                relation_status: data.relation_status || 'tenant',
                 note: data.note || '',
             });
+            if (data.nid_image) setCurrentNidUrl('/storage/' + data.nid_image);
             setLoading(false);
         }).catch(() => setLoading(false));
     }, [id]);
     useEffect(() => {
         if (form.building_id) {
             api.get('/units?building_id=' + form.building_id).then(({ data }) => setUnits(data.data || []));
-        } else {
-            setUnits([]);
-        }
+        } else setUnits([]);
     }, [form.building_id]);
 
     const handleChange = (e) => {
@@ -50,17 +69,49 @@ export function TenantEdit() {
         setForm((f) => ({ ...f, [name]: value }));
         if (name === 'building_id') setForm((f) => ({ ...f, unit_id: '' }));
     };
+    const handlePhotoChange = (e) => {
+        const files = Array.from(e.target.files || []);
+        setPhotoFiles(files);
+        setPhotoPreviews(files.map((f) => URL.createObjectURL(f)));
+    };
+    const removePhoto = (i) => {
+        setPhotoFiles((p) => p.filter((_, j) => j !== i));
+        setPhotoPreviews((p) => p.filter((_, j) => j !== i));
+    };
+    const handleNidChange = (e) => {
+        const file = e.target.files?.[0];
+        setNidFile(file || null);
+        setNidPreview(file ? URL.createObjectURL(file) : null);
+    };
 
     const handleSubmit = async (e) => {
         e.preventDefault();
         setError('');
         setSaving(true);
         try {
-            const payload = { ...form, building_id: Number(form.building_id), unit_id: Number(form.unit_id), advance_required: Number(form.advance_required) || 0, family_members: form.family_members ? Number(form.family_members) : null };
-            await api.put('/tenants/' + id, payload);
+            const fd = new FormData();
+            fd.append('building_id', form.building_id);
+            fd.append('unit_id', form.unit_id);
+            fd.append('name', form.name.trim());
+            fd.append('nid_number', form.nid_number.trim());
+            fd.append('phone1', form.phone1.trim());
+            if (form.phone2) fd.append('phone2', form.phone2.trim());
+            if (form.profession) fd.append('profession', form.profession.trim());
+            if (form.work_location) fd.append('work_location', form.work_location.trim());
+            fd.append('family_members', form.family_members === '' ? '0' : form.family_members);
+            fd.append('advance_required', form.advance_required || '0');
+            fd.append('rent_start_date', form.rent_start_date);
+            fd.append('agreement_start', form.agreement_start);
+            fd.append('agreement_end', form.agreement_end);
+            fd.append('status', form.status);
+            fd.append('relation_status', form.relation_status);
+            if (form.note) fd.append('note', form.note);
+            if (nidFile) fd.append('nid_image', nidFile);
+            photoFiles.forEach((f) => fd.append('photos[]', f));
+            await api.post('/tenants/' + id + '/update', fd, { headers: { 'Content-Type': 'multipart/form-data' } });
             navigate('/tenants/' + id);
         } catch (err) {
-            setError(err.response?.data?.message || 'Failed to save.');
+            setError(err.response?.data?.message || Object.values(err.response?.data?.errors || {}).flat()[0] || 'Failed to save.');
         } finally {
             setSaving(false);
         }
@@ -78,51 +129,44 @@ export function TenantEdit() {
                 <span className="font-medium text-slate-900">Edit</span>
             </div>
             <h1 className="text-2xl font-bold text-slate-900">Edit Tenant</h1>
-            <form onSubmit={handleSubmit} className="bg-white rounded-xl border border-slate-200 p-6 space-y-4">
+            <form onSubmit={handleSubmit} className="bg-white rounded-xl border border-slate-200 p-6 space-y-5">
                 {error && <div className="p-3 rounded-lg bg-red-50 text-red-700 text-sm">{error}</div>}
                 <div>
-                    <label className="block text-sm font-medium text-slate-700 mb-1">Building *</label>
-                    <select name="building_id" value={form.building_id} onChange={handleChange} required className="w-full rounded-lg border border-slate-300 px-3 py-2">
-                        <option value="">Select building</option>
-                        {buildings.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
-                    </select>
-                </div>
-                <div>
-                    <label className="block text-sm font-medium text-slate-700 mb-1">Unit *</label>
-                    <select name="unit_id" value={form.unit_id} onChange={handleChange} required className="w-full rounded-lg border border-slate-300 px-3 py-2" disabled={!form.building_id}>
-                        <option value="">Select unit</option>
-                        {units.map((u) => <option key={u.id} value={u.id}>{u.name}</option>)}
-                    </select>
-                </div>
-                <div>
-                    <label className="block text-sm font-medium text-slate-700 mb-1">Name *</label>
+                    <label className="block text-sm font-medium text-slate-700 mb-1">Full Name *</label>
                     <input name="name" value={form.name} onChange={handleChange} required className="w-full rounded-lg border border-slate-300 px-3 py-2" />
                 </div>
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label className="block text-sm font-medium text-slate-700 mb-1">NID / Passport Number *</label>
+                        <input name="nid_number" value={form.nid_number} onChange={handleChange} required className="w-full rounded-lg border border-slate-300 px-3 py-2" />
+                    </div>
+                    <div>
+                        <label className="block text-sm font-medium text-slate-700 mb-1">NID Image</label>
+                        <input ref={nidInputRef} type="file" accept="image/*" onChange={handleNidChange} className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+                        {nidPreview && <div className="mt-2 relative inline-block"><img src={nidPreview} alt="NID preview" className="h-24 rounded border object-cover" /><button type="button" onClick={() => { setNidFile(null); setNidPreview(null); if (nidInputRef.current) nidInputRef.current.value = ''; }} className="absolute -top-1 -right-1 rounded-full bg-red-500 text-white w-5 h-5 text-xs">×</button></div>}
+                        {!nidPreview && currentNidUrl && <p className="mt-1 text-sm text-slate-500">Current: <a href={currentNidUrl} target="_blank" rel="noopener noreferrer" className="text-indigo-600">View</a></p>}
+                    </div>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div><label className="block text-sm font-medium text-slate-700 mb-1">Phone 1 *</label><input name="phone1" type="tel" value={form.phone1} onChange={handleChange} required className="w-full rounded-lg border border-slate-300 px-3 py-2" /></div>
+                    <div><label className="block text-sm font-medium text-slate-700 mb-1">Phone 2</label><input name="phone2" type="tel" value={form.phone2} onChange={handleChange} className="w-full rounded-lg border border-slate-300 px-3 py-2" /></div>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div><label className="block text-sm font-medium text-slate-700 mb-1">Building *</label><select name="building_id" value={form.building_id} onChange={handleChange} required className="w-full rounded-lg border border-slate-300 px-3 py-2"><option value="">Select</option>{buildings.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}</select></div>
+                    <div><label className="block text-sm font-medium text-slate-700 mb-1">Unit *</label><select name="unit_id" value={form.unit_id} onChange={handleChange} required className="w-full rounded-lg border border-slate-300 px-3 py-2" disabled={!form.building_id}><option value="">Select</option>{units.map((u) => <option key={u.id} value={u.id}>{u.name}</option>)}</select></div>
+                </div>
+                <div><label className="block text-sm font-medium text-slate-700 mb-1">Family members *</label><input name="family_members" type="number" min="0" value={form.family_members} onChange={handleChange} required className="w-full rounded-lg border border-slate-300 px-3 py-2" /></div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div><label className="block text-sm font-medium text-slate-700 mb-1">Profession</label><input name="profession" value={form.profession} onChange={handleChange} className="w-full rounded-lg border border-slate-300 px-3 py-2" /></div>
                     <div><label className="block text-sm font-medium text-slate-700 mb-1">Work location</label><input name="work_location" value={form.work_location} onChange={handleChange} className="w-full rounded-lg border border-slate-300 px-3 py-2" /></div>
                 </div>
-                <div><label className="block text-sm font-medium text-slate-700 mb-1">Family members</label><input name="family_members" type="number" min="0" value={form.family_members} onChange={handleChange} className="w-full rounded-lg border border-slate-300 px-3 py-2" /></div>
+                <div><label className="block text-sm font-medium text-slate-700 mb-1">Status (role)</label><select name="relation_status" value={form.relation_status} onChange={handleChange} className="w-full rounded-lg border border-slate-300 px-3 py-2">{RELATION_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</select></div>
+                <div><label className="block text-sm font-medium text-slate-700 mb-1">Add more photos</label><input ref={photoInputRef} type="file" accept="image/*" multiple onChange={handlePhotoChange} className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />{photoPreviews.length > 0 && <div className="flex flex-wrap gap-2 mt-2">{photoPreviews.map((src, i) => <div key={i} className="relative"><img src={src} alt="" className="h-20 w-20 rounded border object-cover" /><button type="button" onClick={() => removePhoto(i)} className="absolute -top-1 -right-1 rounded-full bg-red-500 text-white w-5 h-5 text-xs">×</button></div>)}</div>}</div>
                 <div><label className="block text-sm font-medium text-slate-700 mb-1">Advance required *</label><input name="advance_required" type="number" min="0" step="0.01" value={form.advance_required} onChange={handleChange} className="w-full rounded-lg border border-slate-300 px-3 py-2" /></div>
-                <div className="grid grid-cols-3 gap-4">
-                    <div><label className="block text-sm font-medium text-slate-700 mb-1">Rent start date *</label><input name="rent_start_date" type="date" value={form.rent_start_date} onChange={handleChange} required className="w-full rounded-lg border border-slate-300 px-3 py-2" /></div>
-                    <div><label className="block text-sm font-medium text-slate-700 mb-1">Agreement start *</label><input name="agreement_start" type="date" value={form.agreement_start} onChange={handleChange} required className="w-full rounded-lg border border-slate-300 px-3 py-2" /></div>
-                    <div><label className="block text-sm font-medium text-slate-700 mb-1">Agreement end *</label><input name="agreement_end" type="date" value={form.agreement_end} onChange={handleChange} required className="w-full rounded-lg border border-slate-300 px-3 py-2" /></div>
-                </div>
-                <div>
-                    <label className="block text-sm font-medium text-slate-700 mb-1">Status</label>
-                    <select name="status" value={form.status} onChange={handleChange} className="w-full rounded-lg border border-slate-300 px-3 py-2">
-                        <option value="active">Active</option>
-                        <option value="left">Left</option>
-                        <option value="notice">Notice</option>
-                        <option value="blacklisted">Blacklisted</option>
-                    </select>
-                </div>
+                <div className="grid grid-cols-3 gap-4"><div><label className="block text-sm font-medium text-slate-700 mb-1">Rent start *</label><input name="rent_start_date" type="date" value={form.rent_start_date} onChange={handleChange} required className="w-full rounded-lg border border-slate-300 px-3 py-2" /></div><div><label className="block text-sm font-medium text-slate-700 mb-1">Agreement start *</label><input name="agreement_start" type="date" value={form.agreement_start} onChange={handleChange} required className="w-full rounded-lg border border-slate-300 px-3 py-2" /></div><div><label className="block text-sm font-medium text-slate-700 mb-1">Agreement end *</label><input name="agreement_end" type="date" value={form.agreement_end} onChange={handleChange} required className="w-full rounded-lg border border-slate-300 px-3 py-2" /></div></div>
+                <div><label className="block text-sm font-medium text-slate-700 mb-1">Tenant status</label><select name="status" value={form.status} onChange={handleChange} className="w-full rounded-lg border border-slate-300 px-3 py-2"><option value="active">Active</option><option value="left">Left</option><option value="notice">Notice</option><option value="blacklisted">Blacklisted</option></select></div>
                 <div><label className="block text-sm font-medium text-slate-700 mb-1">Note</label><textarea name="note" value={form.note} onChange={handleChange} rows={2} className="w-full rounded-lg border border-slate-300 px-3 py-2" /></div>
-                <div className="flex gap-2 pt-2">
-                    <button type="submit" disabled={saving} className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-50">{saving ? 'Saving...' : 'Save'}</button>
-                    <Link to={'/tenants/' + id} className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">Cancel</Link>
-                </div>
+                <div className="flex gap-2 pt-2"><button type="submit" disabled={saving} className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-50">{saving ? 'Saving...' : 'Save'}</button><Link to={'/tenants/' + id} className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">Cancel</Link></div>
             </form>
         </div>
     );

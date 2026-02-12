@@ -7,6 +7,7 @@ const nav = [
     { to: '/units', label: 'Units', icon: '🚪' },
     { to: '/tenants', label: 'Tenants', icon: '👥' },
     { to: '/invoices', label: 'Invoices', icon: '📄' },
+    { to: '/collections', label: 'Collect payment', icon: '💰' },
     { to: '/reports', label: 'Reports', icon: '📈' },
     { to: '/settings', label: 'Settings', icon: '⚙️' },
 ];

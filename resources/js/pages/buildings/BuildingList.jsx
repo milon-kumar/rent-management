@@ -7,18 +7,22 @@ export function BuildingList() {
     const [buildings, setBuildings] = useState({ data: [] });
     const [loading, setLoading] = useState(true);
     const [search, setSearch] = useState('');
+    const [typeFilter, setTypeFilter] = useState('');
+    const [statusFilter, setStatusFilter] = useState('');
     const [deleteId, setDeleteId] = useState(null);
 
     const fetchBuildings = () => {
         const params = new URLSearchParams();
         if (search) params.set('search', search);
+        if (typeFilter) params.set('type', typeFilter);
+        if (statusFilter) params.set('status', statusFilter);
         api.get('/buildings?' + params).then(({ data }) => { setBuildings(data); setLoading(false); }).catch(() => setLoading(false));
     };
 
     useEffect(() => {
         setLoading(true);
         fetchBuildings();
-    }, [search]);
+    }, [search, typeFilter, statusFilter]);
 
     const handleDelete = async (id) => {
         try {
@@ -35,19 +39,18 @@ export function BuildingList() {
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                 <h1 className="text-2xl font-bold text-slate-900">Buildings</h1>
                 <div className="flex flex-wrap items-center gap-2">
-                    <Link
-                        to="/buildings/new"
-                        className="inline-flex items-center justify-center rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
-                    >
-                        Add Building
-                    </Link>
-                    <input
-                    type="search"
-                    placeholder="Search buildings..."
-                    value={search}
-                    onChange={(e) => setSearch(e.target.value)}
-                    className="rounded-lg border border-slate-300 px-3 py-2 w-full sm:w-64"
-                />
+                    <input type="search" placeholder="Search..." value={search} onChange={(e) => setSearch(e.target.value)} className="rounded-lg border border-slate-300 px-3 py-2 w-full sm:w-44" />
+                    <select value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)} className="rounded-lg border border-slate-300 px-3 py-2 w-full sm:w-32">
+                        <option value="">All types</option>
+                        <option value="building">Building</option>
+                        <option value="shop">Shop</option>
+                    </select>
+                    <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="rounded-lg border border-slate-300 px-3 py-2 w-full sm:w-32">
+                        <option value="">All status</option>
+                        <option value="active">Active</option>
+                        <option value="inactive">Inactive</option>
+                    </select>
+                    <Link to="/buildings/new" className="inline-flex items-center justify-center rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700">Add Building</Link>
                 </div>
             </div>
             <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">

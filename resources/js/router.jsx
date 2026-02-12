@@ -17,6 +17,7 @@ import { InvoiceList } from './pages/invoices/InvoiceList';
 import { InvoiceGenerate } from './pages/invoices/InvoiceGenerate';
 import { InvoiceDetail } from './pages/invoices/InvoiceDetail';
 import { InvoiceEdit } from './pages/invoices/InvoiceEdit';
+import { Collections } from './pages/Collections';
 import { Reports } from './pages/Reports';
 import { Settings } from './pages/Settings';
 
@@ -63,6 +64,7 @@ export const router = createBrowserRouter([
             { path: 'invoices/generate', element: <InvoiceGenerate /> },
             { path: 'invoices/:id', element: <InvoiceDetail /> },
             { path: 'invoices/:id/edit', element: <InvoiceEdit /> },
+            { path: 'collections', element: <Collections /> },
             { path: 'reports', element: <Reports /> },
             { path: 'settings', element: <Settings /> },
         ],

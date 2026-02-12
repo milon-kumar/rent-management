@@ -29,7 +29,16 @@ class TenantController extends Controller
             $query->where('status', $request->status);
         }
         if ($request->filled('search')) {
-            $query->where('name', 'like', '%' . $request->search . '%');
+            $term = '%' . $request->search . '%';
+            $query->where(function ($q) use ($term) {
+                $q->where('name', 'like', $term)
+                    ->orWhere('phone1', 'like', $term)
+                    ->orWhere('phone2', 'like', $term)
+                    ->orWhere('nid_number', 'like', $term);
+            });
+        }
+        if ($request->filled('relation_status')) {
+            $query->where('relation_status', $request->relation_status);
         }
         $tenants = $query->orderBy('name')->paginate($request->get('per_page', 15));
         $tenants->getCollection()->transform(function (Tenant $t) {
@@ -46,18 +55,27 @@ class TenantController extends Controller
             'building_id' => 'required|exists:buildings,id',
             'unit_id' => 'required|exists:units,id',
             'name' => 'required|string|max:255',
-            'profession' => 'nullable|string',
-            'work_location' => 'nullable|string',
-            'family_members' => 'nullable|integer|min:0',
+            'nid_number' => 'required|string|max:100',
+            'phone1' => 'required|string|max:20|regex:/^[0-9+\-\s]+$/',
+            'phone2' => 'nullable|string|max:20|regex:/^[0-9+\-\s]*$/',
+            'profession' => 'nullable|string|max:255',
+            'work_location' => 'nullable|string|max:255',
+            'family_members' => 'required|integer|min:0',
             'advance_required' => 'required|numeric|min:0',
             'rent_start_date' => 'required|date',
             'agreement_start' => 'required|date',
             'agreement_end' => 'required|date|after_or_equal:agreement_start',
             'status' => 'required|in:active,left,notice,blacklisted',
+            'relation_status' => 'required|in:owner,tenant,family_member,other',
+            'agreement_accepted' => 'required|accepted',
             'note' => 'nullable|string',
         ]);
+        $data['agreement_accepted_at'] = now();
         $tenant = DB::transaction(function () use ($data, $request) {
+            $request->validate(['nid_image' => 'required|image|max:5120']);
             $tenant = Tenant::create($data);
+            $nidPath = $request->file('nid_image')->store('tenants/' . $tenant->id, 'public');
+            $tenant->update(['nid_image' => $nidPath]);
             if ($request->hasFile('photos')) {
                 foreach ($request->file('photos') as $file) {
                     $path = $file->store('tenants/' . $tenant->id, 'public');
@@ -75,6 +93,13 @@ class TenantController extends Controller
         $tenant->advance_due = $this->invoiceService->getAdvanceDueForTenant($tenant);
         $tenant->advance_paid = (float) $tenant->payments()->where('type', 'advance')->sum('amount');
         $tenant->total_outstanding = $this->invoiceService->getTotalOutstandingForTenant($tenant);
+        // Add paid, due, status to each invoice so the UI can show "how much per month" clearly
+        $tenant->invoices->transform(function ($inv) {
+            $inv->paid = (float) $inv->payments()->where('type', 'rent')->sum('amount');
+            $inv->due = $this->invoiceService->getInvoiceDue($inv);
+            $inv->status = $this->invoiceService->getInvoiceStatus($inv);
+            return $inv;
+        });
         return response()->json($tenant);
     }
 
@@ -84,17 +109,27 @@ class TenantController extends Controller
             'building_id' => 'sometimes|exists:buildings,id',
             'unit_id' => 'sometimes|exists:units,id',
             'name' => 'sometimes|string|max:255',
-            'profession' => 'nullable|string',
-            'work_location' => 'nullable|string',
-            'family_members' => 'nullable|integer|min:0',
+            'nid_number' => 'sometimes|string|max:100',
+            'phone1' => 'sometimes|string|max:20|regex:/^[0-9+\-\s]+$/',
+            'phone2' => 'nullable|string|max:20|regex:/^[0-9+\-\s]*$/',
+            'profession' => 'nullable|string|max:255',
+            'work_location' => 'nullable|string|max:255',
+            'family_members' => 'sometimes|integer|min:0',
             'advance_required' => 'sometimes|numeric|min:0',
             'rent_start_date' => 'sometimes|date',
             'agreement_start' => 'sometimes|date',
             'agreement_end' => 'sometimes|date',
             'status' => 'sometimes|in:active,left,notice,blacklisted',
+            'relation_status' => 'sometimes|in:owner,tenant,family_member,other',
             'note' => 'nullable|string',
         ]);
         $tenant->update($data);
+        if ($request->hasFile('nid_image')) {
+            if ($tenant->nid_image) {
+                Storage::disk('public')->delete($tenant->nid_image);
+            }
+            $tenant->update(['nid_image' => $request->file('nid_image')->store('tenants/' . $tenant->id, 'public')]);
+        }
         if ($request->hasFile('photos')) {
             foreach ($request->file('photos') as $file) {
                 $path = $file->store('tenants/' . $tenant->id, 'public');
@@ -108,6 +143,9 @@ class TenantController extends Controller
     {
         foreach ($tenant->photos as $photo) {
             Storage::disk('public')->delete($photo->path);
+        }
+        if ($tenant->nid_image) {
+            Storage::disk('public')->delete($tenant->nid_image);
         }
         $tenant->delete();
         return response()->json(null, 204);

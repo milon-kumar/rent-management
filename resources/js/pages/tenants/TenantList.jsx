@@ -5,13 +5,24 @@ import { ConfirmDialog } from '../../components/ui/ConfirmDialog';
 
 export function TenantList() {
     const [tenants, setTenants] = useState({ data: [] });
+    const [buildings, setBuildings] = useState([]);
     const [loading, setLoading] = useState(true);
+    const [search, setSearch] = useState('');
+    const [buildingId, setBuildingId] = useState('');
+    const [statusFilter, setStatusFilter] = useState('');
+    const [relationFilter, setRelationFilter] = useState('');
     const [deleteId, setDeleteId] = useState(null);
 
+    useEffect(() => { api.get('/buildings?per_page=100').then(({ data }) => setBuildings(data.data || [])).catch(() => {}); }, []);
     const fetchTenants = () => {
-        api.get('/tenants').then(({ data }) => { setTenants(data); setLoading(false); }).catch(() => setLoading(false));
+        const params = new URLSearchParams();
+        if (search) params.set('search', search);
+        if (buildingId) params.set('building_id', buildingId);
+        if (statusFilter) params.set('status', statusFilter);
+        if (relationFilter) params.set('relation_status', relationFilter);
+        api.get('/tenants?' + params).then(({ data }) => { setTenants(data); setLoading(false); }).catch(() => setLoading(false));
     };
-    useEffect(() => { setLoading(true); fetchTenants(); }, []);
+    useEffect(() => { setLoading(true); fetchTenants(); }, [search, buildingId, statusFilter, relationFilter]);
 
     const handleDelete = async (id) => {
         try {
@@ -25,14 +36,35 @@ export function TenantList() {
 
     return (
         <div className="space-y-4">
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-                <h1 className="text-2xl font-bold text-slate-900">Tenants</h1>
-                <Link
-                    to="/tenants/new"
-                    className="inline-flex items-center justify-center rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
-                >
-                    Add Tenant
-                </Link>
+            <div className="flex flex-col gap-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h1 className="text-2xl font-bold text-slate-900">Tenants</h1>
+                    <div className="flex gap-2">
+                        <Link to="/collections" className="inline-flex items-center justify-center rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-700">Collect payment</Link>
+                        <Link to="/tenants/new" className="inline-flex items-center justify-center rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700">Add Tenant</Link>
+                    </div>
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                    <input type="search" placeholder="Search name, phone, NID..." value={search} onChange={(e) => setSearch(e.target.value)} className="rounded-lg border border-slate-300 px-3 py-2 w-full sm:w-52" />
+                    <select value={buildingId} onChange={(e) => setBuildingId(e.target.value)} className="rounded-lg border border-slate-300 px-3 py-2 w-full sm:w-40">
+                        <option value="">All buildings</option>
+                        {buildings.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
+                    </select>
+                    <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="rounded-lg border border-slate-300 px-3 py-2 w-full sm:w-32">
+                        <option value="">All status</option>
+                        <option value="active">Active</option>
+                        <option value="left">Left</option>
+                        <option value="notice">Notice</option>
+                        <option value="blacklisted">Blacklisted</option>
+                    </select>
+                    <select value={relationFilter} onChange={(e) => setRelationFilter(e.target.value)} className="rounded-lg border border-slate-300 px-3 py-2 w-full sm:w-40">
+                        <option value="">All roles</option>
+                        <option value="owner">Owner</option>
+                        <option value="tenant">Tenant</option>
+                        <option value="family_member">Family Member</option>
+                        <option value="other">Other</option>
+                    </select>
+                </div>
             </div>
             <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
                 {loading ? (
@@ -60,6 +92,7 @@ export function TenantList() {
                                         <td className="px-4 py-3 text-sm font-medium text-red-600">৳{Number(t.total_outstanding ?? 0).toLocaleString()}</td>
                                         <td className="px-4 py-3 text-right">
                                             <Link to={'/tenants/' + t.id} className="text-indigo-600 hover:text-indigo-800 text-sm font-medium mr-3">View</Link>
+                                            <Link to={'/tenants/' + t.id} className="text-emerald-600 hover:text-emerald-800 text-sm font-medium mr-3">Collect</Link>
                                             <Link to={'/tenants/' + t.id + '/edit'} className="text-indigo-600 hover:text-indigo-800 text-sm font-medium mr-3">Edit</Link>
                                             <button type="button" onClick={() => setDeleteId(t.id)} className="text-red-600 hover:text-red-800 text-sm font-medium">Delete</button>
                                         </td>

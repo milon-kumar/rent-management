@@ -6,13 +6,24 @@ import { formatMonth } from '../../utils/format';
 
 export function InvoiceList() {
     const [invoices, setInvoices] = useState({ data: [] });
+    const [tenants, setTenants] = useState([]);
     const [loading, setLoading] = useState(true);
+    const [search, setSearch] = useState('');
+    const [monthFilter, setMonthFilter] = useState('');
+    const [tenantIdFilter, setTenantIdFilter] = useState('');
+    const [statusFilter, setStatusFilter] = useState('');
     const [deleteId, setDeleteId] = useState(null);
 
+    useEffect(() => { api.get('/tenants?per_page=100').then(({ data }) => setTenants(data.data || [])).catch(() => {}); }, []);
     const fetchInvoices = () => {
-        api.get('/invoices').then(({ data }) => { setInvoices(data); setLoading(false); }).catch(() => setLoading(false));
+        const params = new URLSearchParams();
+        if (search) params.set('search', search);
+        if (monthFilter) params.set('month', monthFilter);
+        if (tenantIdFilter) params.set('tenant_id', tenantIdFilter);
+        if (statusFilter) params.set('status', statusFilter);
+        api.get('/invoices?' + params).then(({ data }) => { setInvoices(data); setLoading(false); }).catch(() => setLoading(false));
     };
-    useEffect(() => { setLoading(true); fetchInvoices(); }, []);
+    useEffect(() => { setLoading(true); fetchInvoices(); }, [search, monthFilter, tenantIdFilter, statusFilter]);
 
     const handleDelete = async (id) => {
         try {
@@ -32,14 +43,25 @@ export function InvoiceList() {
 
     return (
         <div className="space-y-4">
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-                <h1 className="text-2xl font-bold text-slate-900">Invoices</h1>
-                <Link
-                    to="/invoices/generate"
-                    className="inline-flex items-center justify-center rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
-                >
-                    Generate Invoice
-                </Link>
+            <div className="flex flex-col gap-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h1 className="text-2xl font-bold text-slate-900">Invoices</h1>
+                    <Link to="/invoices/generate" className="inline-flex items-center justify-center rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700">Generate Invoice</Link>
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                    <input type="search" placeholder="Search tenant..." value={search} onChange={(e) => setSearch(e.target.value)} className="rounded-lg border border-slate-300 px-3 py-2 w-full sm:w-44" />
+                    <input type="month" value={monthFilter} onChange={(e) => setMonthFilter(e.target.value)} className="rounded-lg border border-slate-300 px-3 py-2 w-full sm:w-40" />
+                    <select value={tenantIdFilter} onChange={(e) => setTenantIdFilter(e.target.value)} className="rounded-lg border border-slate-300 px-3 py-2 w-full sm:w-48">
+                        <option value="">All tenants</option>
+                        {tenants.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
+                    </select>
+                    <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="rounded-lg border border-slate-300 px-3 py-2 w-full sm:w-36">
+                        <option value="">All status</option>
+                        <option value="paid">Paid</option>
+                        <option value="partial">Partial</option>
+                        <option value="unpaid">Unpaid</option>
+                    </select>
+                </div>
             </div>
             <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
                 {loading ? (

@@ -31,6 +31,12 @@ class InvoiceController extends Controller
         if ($request->filled('tenant_id')) {
             $query->where('tenant_id', $request->tenant_id);
         }
+        if ($request->filled('search')) {
+            $term = '%' . $request->search . '%';
+            $query->whereHas('tenant', function ($q) use ($term) {
+                $q->where('name', 'like', $term)->orWhere('phone1', 'like', $term);
+            });
+        }
         if ($request->filled('status')) {
             $status = $request->status;
             $query->whereIn('id', Invoice::all()->filter(function (Invoice $inv) use ($status) {

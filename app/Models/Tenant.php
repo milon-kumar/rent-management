@@ -15,6 +15,10 @@ class Tenant extends Model
         'building_id',
         'unit_id',
         'name',
+        'nid_number',
+        'nid_image',
+        'phone1',
+        'phone2',
         'profession',
         'work_location',
         'family_members',
@@ -23,6 +27,9 @@ class Tenant extends Model
         'agreement_start',
         'agreement_end',
         'status',
+        'relation_status',
+        'agreement_accepted',
+        'agreement_accepted_at',
         'note',
     ];
 
@@ -31,6 +38,8 @@ class Tenant extends Model
         'agreement_start' => 'date',
         'agreement_end' => 'date',
         'advance_required' => 'decimal:2',
+        'agreement_accepted' => 'boolean',
+        'agreement_accepted_at' => 'datetime',
     ];
 
     public function building(): BelongsTo
