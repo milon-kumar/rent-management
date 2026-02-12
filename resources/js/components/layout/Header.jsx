@@ -20,7 +20,7 @@ export function Header() {
                 <button
                     type="button"
                     onClick={() => setDropdown(!dropdown)}
-                    className="flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-slate-100 transition-colors"
+                    className="flex items-center gap-2 px-3 py-2 rounded-sm hover:bg-slate-100 transition-colors"
                 >
                     <span className="w-8 h-8 rounded-full bg-indigo-600 text-white flex items-center justify-center text-sm font-medium">
                         {user?.name?.charAt(0)?.toUpperCase() || 'U'}
@@ -29,7 +29,7 @@ export function Header() {
                     <svg className="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" /></svg>
                 </button>
                 {dropdown && (
-                    <div className="absolute right-0 mt-1 w-48 py-1 bg-white rounded-xl shadow-lg border border-slate-200">
+                    <div className="absolute right-0 mt-1 w-48 py-1 bg-white rounded-sm shadow-lg border border-slate-200">
                         <button
                             type="button"
                             onClick={() => { logout(); setDropdown(false); }}

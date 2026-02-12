@@ -56,19 +56,19 @@ export function InvoiceEdit() {
                 <span className="font-medium text-slate-900">Edit</span>
             </div>
             <h1 className="text-2xl font-bold text-slate-900">Edit Invoice</h1>
-            <form onSubmit={handleSubmit} className="bg-white rounded-xl border border-slate-200 p-6 space-y-4">
-                {error && <div className="p-3 rounded-lg bg-red-50 text-red-700 text-sm">{error}</div>}
-                <div><label className="block text-sm font-medium text-slate-700 mb-1">Rent amount</label><input name="rent_amount" type="number" min="0" step="0.01" value={form.rent_amount} onChange={handleChange} className="w-full rounded-lg border border-slate-300 px-3 py-2" /></div>
+            <form onSubmit={handleSubmit} className="bg-white rounded-sm border border-slate-200 p-6 space-y-4">
+                {error && <div className="p-3 rounded-sm bg-red-50 text-red-700 text-sm">{error}</div>}
+                <div><label className="block text-sm font-medium text-slate-700 mb-1">Rent amount</label><input name="rent_amount" type="number" min="0" step="0.01" value={form.rent_amount} onChange={handleChange} className="w-full rounded-sm border border-slate-300 px-3 py-2" /></div>
                 <div className="grid grid-cols-2 gap-4">
-                    <div><label className="block text-sm font-medium text-slate-700 mb-1">Gas</label><input name="gas" type="number" min="0" step="0.01" value={form.gas} onChange={handleChange} className="w-full rounded-lg border border-slate-300 px-3 py-2" /></div>
-                    <div><label className="block text-sm font-medium text-slate-700 mb-1">Water</label><input name="water" type="number" min="0" step="0.01" value={form.water} onChange={handleChange} className="w-full rounded-lg border border-slate-300 px-3 py-2" /></div>
-                    <div><label className="block text-sm font-medium text-slate-700 mb-1">Electricity</label><input name="electricity" type="number" min="0" step="0.01" value={form.electricity} onChange={handleChange} className="w-full rounded-lg border border-slate-300 px-3 py-2" /></div>
-                    <div><label className="block text-sm font-medium text-slate-700 mb-1">Internet</label><input name="internet" type="number" min="0" step="0.01" value={form.internet} onChange={handleChange} className="w-full rounded-lg border border-slate-300 px-3 py-2" /></div>
+                    <div><label className="block text-sm font-medium text-slate-700 mb-1">Gas</label><input name="gas" type="number" min="0" step="0.01" value={form.gas} onChange={handleChange} className="w-full rounded-sm border border-slate-300 px-3 py-2" /></div>
+                    <div><label className="block text-sm font-medium text-slate-700 mb-1">Water</label><input name="water" type="number" min="0" step="0.01" value={form.water} onChange={handleChange} className="w-full rounded-sm border border-slate-300 px-3 py-2" /></div>
+                    <div><label className="block text-sm font-medium text-slate-700 mb-1">Electricity</label><input name="electricity" type="number" min="0" step="0.01" value={form.electricity} onChange={handleChange} className="w-full rounded-sm border border-slate-300 px-3 py-2" /></div>
+                    <div><label className="block text-sm font-medium text-slate-700 mb-1">Internet</label><input name="internet" type="number" min="0" step="0.01" value={form.internet} onChange={handleChange} className="w-full rounded-sm border border-slate-300 px-3 py-2" /></div>
                 </div>
-                <div><label className="block text-sm font-medium text-slate-700 mb-1">Other</label><input name="other" type="number" min="0" step="0.01" value={form.other} onChange={handleChange} className="w-full rounded-lg border border-slate-300 px-3 py-2" /></div>
+                <div><label className="block text-sm font-medium text-slate-700 mb-1">Other</label><input name="other" type="number" min="0" step="0.01" value={form.other} onChange={handleChange} className="w-full rounded-sm border border-slate-300 px-3 py-2" /></div>
                 <div className="flex gap-2 pt-2">
-                    <button type="submit" disabled={saving} className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-50">{saving ? 'Saving...' : 'Save'}</button>
-                    <Link to={'/invoices/' + id} className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">Cancel</Link>
+                    <button type="submit" disabled={saving} className="rounded-sm bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-50">{saving ? 'Saving...' : 'Save'}</button>
+                    <Link to={'/invoices/' + id} className="rounded-sm border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">Cancel</Link>
                 </div>
             </form>
         </div>

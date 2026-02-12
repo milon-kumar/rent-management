@@ -19,7 +19,7 @@ export function Sidebar() {
             <button
                 type="button"
                 onClick={() => setOpen(true)}
-                className="lg:hidden fixed top-4 left-4 z-30 p-2 rounded-lg bg-slate-800 text-white shadow"
+                className="lg:hidden fixed top-4 left-4 z-30 p-2 rounded-sm bg-slate-800 text-white shadow"
                 aria-label="Open menu"
             >
                 <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" /></svg>
@@ -54,7 +54,7 @@ export function Sidebar() {
                             to={to}
                             onClick={() => setOpen(false)}
                             className={({ isActive }) =>
-                                `flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
+                                `flex items-center gap-3 px-3 py-2.5 rounded-sm text-sm font-medium transition-colors ${
                                     isActive ? 'bg-slate-800 text-white' : 'hover:bg-slate-800/80 hover:text-white'
                                 }`
                             }

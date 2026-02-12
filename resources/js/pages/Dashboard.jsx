@@ -18,8 +18,11 @@ import {
     ResponsiveContainer,
     ComposedChart,
 } from 'recharts';
+import { Building2, DoorOpen, DoorClosed, CircleDollarSign, Wallet, AlertCircle, Banknote } from 'lucide-react';
 import { api } from '../services/api';
 import { formatDate, formatMonth } from '../utils/format';
+import { DashboardSkeleton } from '../components/ui/Skeleton';
+import { StatCard } from '../components/ui/StatCard';
 
 const TABS = [
     { id: 'overview', label: 'Overview', icon: '📊' },
@@ -43,28 +46,10 @@ const CHART_COLORS = {
 
 const PIE_COLORS = ['#6366f1', '#10b981', '#f59e0b', '#ec4899', '#8b5cf6', '#06b6d4', '#84cc16', '#f97316'];
 
-function StatCard({ label, value, sub, variant = 'default' }) {
-    const variants = {
-        default: 'from-slate-50 to-white border-slate-200/80',
-        primary: 'from-indigo-50 to-white border-indigo-200/80',
-        success: 'from-emerald-50 to-white border-emerald-200/80',
-        warning: 'from-amber-50 to-white border-amber-200/80',
-        danger: 'from-red-50 to-white border-red-200/80',
-        sky: 'from-sky-50 to-white border-sky-200/80',
-    };
-    return (
-        <div className={`rounded-2xl border bg-gradient-to-br ${variants[variant]} p-4 shadow-sm`}>
-            <p className="text-xs font-medium uppercase tracking-wider text-slate-500">{label}</p>
-            <p className="mt-1 text-xl font-bold tabular-nums text-slate-900">{value}</p>
-            {sub != null && sub !== '' && <p className="mt-0.5 text-xs text-slate-500">{sub}</p>}
-        </div>
-    );
-}
-
 function ChartCard({ title, children, className = '' }) {
     return (
-        <div className={`rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm ${className}`}>
-            <h3 className="mb-4 text-sm font-semibold uppercase tracking-wider text-slate-600">{title}</h3>
+        <div className={`rms-card rounded-sm border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/50 p-5 shadow-sm ${className}`}>
+            <h3 className="mb-4 text-sm font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400">{title}</h3>
             {children}
         </div>
     );
@@ -90,16 +75,7 @@ export function Dashboard() {
         fetchDashboard();
     }, [buildingId]);
 
-    if (loading) {
-        return (
-            <div className="flex min-h-[40vh] items-center justify-center">
-                <div className="flex flex-col items-center gap-3">
-                    <div className="h-12 w-12 animate-spin rounded-full border-4 border-indigo-200 border-t-indigo-600" />
-                    <p className="text-sm text-slate-500">Loading analytics…</p>
-                </div>
-            </div>
-        );
-    }
+    if (loading) return <DashboardSkeleton />;
 
     const buildings = data?.buildings ?? [];
     const trend = data?.monthly_trend ?? [];
@@ -130,23 +106,25 @@ export function Dashboard() {
 
     const defaultersChartData = defaulters.slice(0, 10).map((d) => ({ name: d.name.length > 12 ? d.name.slice(0, 12) + '…' : d.name, outstanding: d.outstanding }));
 
+    const trendWithPending = trend.map((t) => ({ ...t, pending: Math.max(0, (t.rent || 0) - (t.collected || 0)) }));
+
     return (
-        <div className="space-y-6">
-            {/* Header + filter */}
+        <div className="space-y-8">
+            {/* Page header — premium SaaS style */}
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                    <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">Analytics Dashboard</h1>
-                    <p className="mt-1 text-sm text-slate-500">
-                        {buildingId ? (buildings.find((b) => String(b.id) === buildingId)?.name || 'Building') : 'All buildings'} · Filter applies to all charts
+                    <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-3xl">Dashboard</h1>
+                    <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+                        {buildingId ? (buildings.find((b) => String(b.id) === buildingId)?.name || 'Building') : 'All buildings'} · Real-time overview
                     </p>
                 </div>
                 <div className="flex flex-wrap items-center gap-3">
                     <label className="flex items-center gap-2">
-                        <span className="text-sm font-medium text-slate-700">Building</span>
+                        <span className="text-sm font-medium text-slate-700 dark:text-slate-300">Building</span>
                         <select
                             value={buildingId}
                             onChange={(e) => setBuildingId(e.target.value)}
-                            className="rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-800 shadow-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
+                            className="rounded-sm border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 px-4 py-2.5 text-sm font-medium text-slate-800 dark:text-slate-200 shadow-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
                         >
                             <option value="">All buildings</option>
                             {buildings.map((b) => (
@@ -154,7 +132,7 @@ export function Dashboard() {
                             ))}
                         </select>
                     </label>
-                    <Link to="/collections" className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-medium text-white shadow-md hover:bg-emerald-700">Collect payment</Link>
+                    <Link to="/collections" className="inline-flex items-center gap-2 rounded-sm bg-emerald-600 px-5 py-2.5 text-sm font-medium text-white shadow-md shadow-emerald-600/25 hover:bg-emerald-700 transition-all">Collect payment</Link>
                 </div>
             </div>
 
@@ -179,51 +157,114 @@ export function Dashboard() {
                 </nav>
             </div>
 
-            {/* Overview */}
+            {/* Overview — premium summary + charts */}
             {activeTab === 'overview' && (
-                <div className="space-y-6">
-                    <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-                        <StatCard label="Buildings" value={data?.total_buildings ?? 0} variant="default" />
-                        <StatCard label="Units" value={data?.total_units ?? 0} sub={`${data?.rented_units ?? 0} rented · ${data?.available_units ?? 0} available`} variant="primary" />
-                        <StatCard label="Occupancy" value={`${data?.occupancy_rate ?? 0}%`} variant="sky" />
-                        <StatCard label="Active tenants" value={data?.active_tenants ?? 0} variant="success" />
+                <div className="space-y-8">
+                    {/* Summary metric cards — 8 cards as specified */}
+                    <div>
+                        <h2 className="mb-4 text-sm font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Summary</h2>
+                        <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+                            <StatCard label="Total Buildings" value={data?.total_buildings ?? 0} variant="default" icon={Building2} />
+                            <StatCard label="Total Units" value={data?.total_units ?? 0} sub={`${data?.rented_units ?? 0} rented · ${data?.available_units ?? 0} available`} variant="primary" icon={DoorOpen} />
+                            <StatCard label="Rented Units" value={data?.rented_units ?? 0} variant="success" icon={DoorClosed} />
+                            <StatCard label="Available Units" value={data?.available_units ?? 0} variant="default" icon={DoorOpen} />
+                        </div>
+                        <div className="mt-4 grid grid-cols-2 gap-4 lg:grid-cols-4">
+                            <StatCard label="Total Rent This Month" value={data?.rent_this_month != null ? `৳${Number(data.rent_this_month).toLocaleString()}` : '—'} variant="primary" icon={CircleDollarSign} />
+                            <StatCard label="Total Collected" value={data?.collected_this_month != null ? `৳${Number(data.collected_this_month).toLocaleString()}` : '—'} variant="success" icon={Wallet} />
+                            <StatCard label="Total Outstanding" value={data?.total_outstanding != null ? `৳${Number(data.total_outstanding).toLocaleString()}` : '—'} variant="danger" icon={AlertCircle} />
+                            <StatCard label="Total Advance Due" value={data?.total_advance_due != null ? `৳${Number(data.total_advance_due).toLocaleString()}` : '—'} variant="warning" icon={Banknote} />
+                        </div>
                     </div>
-                    <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-                        <StatCard label="Rent this month" value={data?.rent_this_month != null ? `৳${Number(data.rent_this_month).toLocaleString()}` : '—'} variant="primary" />
-                        <StatCard label="Collected" value={data?.collected_this_month != null ? `৳${Number(data.collected_this_month).toLocaleString()}` : '—'} variant="success" />
-                        <StatCard label="Collection rate" value={`${data?.collection_rate ?? 0}%`} variant="success" />
-                        <StatCard label="Outstanding" value={data?.total_outstanding != null ? `৳${Number(data.total_outstanding).toLocaleString()}` : '—'} variant="danger" />
-                        <StatCard label="Advance due" value={data?.total_advance_due != null ? `৳${Number(data.total_advance_due).toLocaleString()}` : '—'} variant="warning" />
-                    </div>
+
+                    {/* Monthly collection trend (Line) + Occupancy (Donut) */}
                     <div className="grid gap-6 lg:grid-cols-2">
-                        <ChartCard title="Rent vs Collected (last 12 months)">
-                            <ResponsiveContainer width="100%" height={280}>
-                                <AreaChart data={trend} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
-                                    <defs>
-                                        <linearGradient id="colorRent" x1="0" y1="0" x2="0" y2="1"><stop offset="5%" stopColor={CHART_COLORS.rent} stopOpacity={0.4}/><stop offset="95%" stopColor={CHART_COLORS.rent} stopOpacity={0}/></linearGradient>
-                                        <linearGradient id="colorCollected" x1="0" y1="0" x2="0" y2="1"><stop offset="5%" stopColor={CHART_COLORS.collected} stopOpacity={0.4}/><stop offset="95%" stopColor={CHART_COLORS.collected} stopOpacity={0}/></linearGradient>
-                                    </defs>
-                                    <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                                    <XAxis dataKey="label" tick={{ fontSize: 11 }} />
-                                    <YAxis tick={{ fontSize: 11 }} tickFormatter={(v) => `৳${v >= 1000 ? (v/1000)+'k' : v}`} />
-                                    <Tooltip formatter={formatTooltipValue} labelFormatter={(_, payload) => payload?.[0]?.payload?.label} />
-                                    <Legend />
-                                    <Area type="monotone" dataKey="rent" name="Rent" stroke={CHART_COLORS.rent} fill="url(#colorRent)" strokeWidth={2} />
-                                    <Area type="monotone" dataKey="collected" name="Collected" stroke={CHART_COLORS.collected} fill="url(#colorCollected)" strokeWidth={2} />
-                                </AreaChart>
-                            </ResponsiveContainer>
-                        </ChartCard>
-                        <ChartCard title="Collection rate trend (%)">
+                        <ChartCard title="Monthly collection trend">
                             <ResponsiveContainer width="100%" height={280}>
                                 <LineChart data={trend} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
                                     <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
                                     <XAxis dataKey="label" tick={{ fontSize: 11 }} />
-                                    <YAxis domain={[0, 100]} tick={{ fontSize: 11 }} tickSuffix="%" />
-                                    <Tooltip formatter={(v) => `${v}%`} />
-                                    <Line type="monotone" dataKey="collection_rate" name="Collection %" stroke="#8b5cf6" strokeWidth={2} dot={{ r: 3 }} />
+                                    <YAxis tick={{ fontSize: 11 }} tickFormatter={(v) => `৳${v >= 1000 ? (v/1000)+'k' : v}`} />
+                                    <Tooltip formatter={formatTooltipValue} />
+                                    <Legend />
+                                    <Line type="monotone" dataKey="rent" name="Rent" stroke={CHART_COLORS.rent} strokeWidth={2} dot={{ r: 3 }} />
+                                    <Line type="monotone" dataKey="collected" name="Collected" stroke={CHART_COLORS.collected} strokeWidth={2} dot={{ r: 3 }} />
                                 </LineChart>
                             </ResponsiveContainer>
                         </ChartCard>
+                        <ChartCard title="Occupancy rate">
+                            {unitStatusPie.length > 0 ? (
+                                <ResponsiveContainer width="100%" height={280}>
+                                    <PieChart>
+                                        <Pie data={unitStatusPie} cx="50%" cy="50%" innerRadius={70} outerRadius={100} paddingAngle={2} dataKey="value" nameKey="name">
+                                            {unitStatusPie.map((entry, i) => <Cell key={i} fill={entry.color} />)}
+                                        </Pie>
+                                        <Tooltip formatter={(v) => [v, 'Units']} />
+                                        <Legend />
+                                    </PieChart>
+                                </ResponsiveContainer>
+                            ) : (
+                                <div className="flex h-[280px] items-center justify-center text-slate-500">No unit data</div>
+                            )}
+                        </ChartCard>
+                    </div>
+
+                    {/* Due trend chart */}
+                    <ChartCard title="Due trend (pending per month)">
+                        <ResponsiveContainer width="100%" height={260}>
+                            <BarChart data={trendWithPending} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
+                                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                                <XAxis dataKey="label" tick={{ fontSize: 11 }} />
+                                <YAxis tick={{ fontSize: 11 }} tickFormatter={(v) => `৳${v >= 1000 ? (v/1000)+'k' : v}`} />
+                                <Tooltip formatter={formatTooltipValue} />
+                                <Bar dataKey="pending" name="Pending (Rent − Collected)" fill={CHART_COLORS.unpaid} radius={[4, 4, 0, 0]} />
+                            </BarChart>
+                        </ResponsiveContainer>
+                    </ChartCard>
+
+                    {/* Defaulter list table + Recent payments list */}
+                    <div className="grid gap-6 lg:grid-cols-2">
+                        <div className="rms-card rounded-sm border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/50 p-6 shadow-sm">
+                            <div className="mb-4 flex items-center justify-between">
+                                <h2 className="text-lg font-semibold text-slate-900 dark:text-white">Defaulter list</h2>
+                                <Link to="/collections" className="text-sm font-medium text-indigo-600 dark:text-indigo-400 hover:underline">View all</Link>
+                            </div>
+                            {data?.defaulters?.length ? (
+                                <div className="overflow-x-auto">
+                                    <table className="min-w-full text-sm">
+                                        <thead><tr className="border-b border-slate-200 dark:border-slate-700"><th className="pb-3 text-left font-medium text-slate-500 dark:text-slate-400">Tenant</th><th className="pb-3 text-right font-medium text-slate-500 dark:text-slate-400">Outstanding</th></tr></thead>
+                                        <tbody>
+                                            {data.defaulters.slice(0, 8).map((d) => (
+                                                <tr key={d.id} className="rms-table-row border-b border-slate-100 dark:border-slate-700/50">
+                                                    <td className="py-3"><Link to={`/tenants/${d.id}`} className="font-medium text-slate-900 dark:text-white hover:text-indigo-600">{d.name}</Link></td>
+                                                    <td className="py-3 text-right font-semibold text-red-600 dark:text-red-400">৳{Number(d.outstanding).toLocaleString()}</td>
+                                                </tr>
+                                            ))}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            ) : (
+                                <p className="py-8 text-center text-slate-500 dark:text-slate-400">No defaulters</p>
+                            )}
+                        </div>
+                        <div className="rms-card rounded-sm border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/50 p-6 shadow-sm">
+                            <div className="mb-4 flex items-center justify-between">
+                                <h2 className="text-lg font-semibold text-slate-900 dark:text-white">Recent payments</h2>
+                                <Link to="/invoices" className="text-sm font-medium text-indigo-600 dark:text-indigo-400 hover:underline">Invoices</Link>
+                            </div>
+                            {data?.recent_payments?.length ? (
+                                <ul className="space-y-3">
+                                    {data.recent_payments.slice(0, 8).map((p) => (
+                                        <li key={p.id} className="flex items-center justify-between rounded-sm border border-slate-100 dark:border-slate-700/50 bg-slate-50/50 dark:bg-slate-800/50 px-4 py-2.5">
+                                            <span className="text-slate-600 dark:text-slate-300">{formatDate(p.payment_date)} · {p.tenant?.name}</span>
+                                            <span className="font-semibold text-emerald-600 dark:text-emerald-400">৳{Number(p.amount).toLocaleString()}</span>
+                                        </li>
+                                    ))}
+                                </ul>
+                            ) : (
+                                <p className="py-8 text-center text-slate-500 dark:text-slate-400">No recent payments</p>
+                            )}
+                        </div>
                     </div>
                 </div>
             )}
@@ -392,12 +433,12 @@ export function Dashboard() {
                             )}
                         </ChartCard>
                     </div>
-                    <div className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm">
+                    <div className="rounded-sm border border-slate-200/80 bg-white p-6 shadow-sm">
                         <h3 className="mb-4 text-sm font-semibold uppercase tracking-wider text-slate-600">Recent payments</h3>
                         {data?.recent_payments?.length ? (
                             <ul className="space-y-2">
                                 {data.recent_payments.map((p) => (
-                                    <li key={p.id} className="flex justify-between rounded-lg border border-slate-100 bg-slate-50/50 px-4 py-2 text-sm">
+                                    <li key={p.id} className="flex justify-between rounded-sm border border-slate-100 bg-slate-50/50 px-4 py-2 text-sm">
                                         <span>{formatDate(p.payment_date)} · {p.tenant?.name} — {p.invoice?.month ? formatMonth(p.invoice.month) : p.type}</span>
                                         <span className="font-semibold text-emerald-600">৳{Number(p.amount).toLocaleString()}</span>
                                     </li>
@@ -445,7 +486,7 @@ export function Dashboard() {
                             )}
                         </ChartCard>
                     </div>
-                    <div className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm">
+                    <div className="rounded-sm border border-slate-200/80 bg-white p-6 shadow-sm">
                         <div className="mb-4 flex items-center justify-between">
                             <h3 className="text-sm font-semibold uppercase tracking-wider text-slate-600">Defaulters list</h3>
                             <Link to="/collections" className="text-sm font-medium text-indigo-600 hover:underline">Collect →</Link>
@@ -453,7 +494,7 @@ export function Dashboard() {
                         {defaulters.length > 0 ? (
                             <ul className="space-y-2">
                                 {defaulters.slice(0, 12).map((d) => (
-                                    <li key={d.id} className="flex items-center justify-between rounded-lg border border-slate-100 bg-slate-50/50 px-4 py-2.5">
+                                    <li key={d.id} className="flex items-center justify-between rounded-sm border border-slate-100 bg-slate-50/50 px-4 py-2.5">
                                         <div>
                                             <Link to={`/tenants/${d.id}`} className="font-medium text-slate-900 hover:text-indigo-600 hover:underline">{d.name}</Link>
                                             {(d.building_name || d.unit_name) && !buildingId && <p className="text-xs text-slate-500">{[d.building_name, d.unit_name].filter(Boolean).join(' · ')}</p>}
@@ -511,7 +552,7 @@ export function Dashboard() {
                                     </ResponsiveContainer>
                                 </ChartCard>
                             </div>
-                            <div className="overflow-x-auto rounded-2xl border border-slate-200/80 bg-white shadow-sm">
+                            <div className="overflow-x-auto rounded-sm border border-slate-200/80 bg-white shadow-sm">
                                 <table className="min-w-full divide-y divide-slate-200">
                                     <thead className="bg-slate-50"><tr><th className="px-4 py-3 text-left text-xs font-medium uppercase text-slate-500">Building</th><th className="px-4 py-3 text-right text-xs font-medium uppercase text-slate-500">Units</th><th className="px-4 py-3 text-right text-xs font-medium uppercase text-slate-500">Rented</th><th className="px-4 py-3 text-right text-xs font-medium uppercase text-slate-500">Occupancy</th><th className="px-4 py-3 text-right text-xs font-medium uppercase text-slate-500">Rent (month)</th><th className="px-4 py-3 text-right text-xs font-medium uppercase text-slate-500">Collected</th><th className="px-4 py-3 text-right text-xs font-medium uppercase text-slate-500">Outstanding</th><th className="px-4 py-3 text-right text-xs font-medium uppercase text-slate-500">Advance due</th></tr></thead>
                                     <tbody className="divide-y divide-slate-200">
@@ -523,7 +564,7 @@ export function Dashboard() {
                             </div>
                         </>
                     ) : (
-                        <div className="rounded-2xl border border-slate-200/80 bg-white p-12 text-center shadow-sm">
+                        <div className="rounded-sm border border-slate-200/80 bg-white p-12 text-center shadow-sm">
                             <p className="text-slate-500">Select &quot;All buildings&quot; in the filter to see building comparison charts and table.</p>
                         </div>
                     )}

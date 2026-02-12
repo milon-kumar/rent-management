@@ -40,24 +40,24 @@ export function TenantList() {
                 <div className="flex flex-wrap items-center justify-between gap-2">
                     <h1 className="text-2xl font-bold text-slate-900">Tenants</h1>
                     <div className="flex gap-2">
-                        <Link to="/collections" className="inline-flex items-center justify-center rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-700">Collect payment</Link>
-                        <Link to="/tenants/new" className="inline-flex items-center justify-center rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700">Add Tenant</Link>
+                        <Link to="/collections" className="inline-flex items-center justify-center rounded-sm bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-700">Collect payment</Link>
+                        <Link to="/tenants/new" className="inline-flex items-center justify-center rounded-sm bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700">Add Tenant</Link>
                     </div>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
-                    <input type="search" placeholder="Search name, phone, NID..." value={search} onChange={(e) => setSearch(e.target.value)} className="rounded-lg border border-slate-300 px-3 py-2 w-full sm:w-52" />
-                    <select value={buildingId} onChange={(e) => setBuildingId(e.target.value)} className="rounded-lg border border-slate-300 px-3 py-2 w-full sm:w-40">
+                    <input type="search" placeholder="Search name, phone, NID..." value={search} onChange={(e) => setSearch(e.target.value)} className="rounded-sm border border-slate-300 px-3 py-2 w-full sm:w-52" />
+                    <select value={buildingId} onChange={(e) => setBuildingId(e.target.value)} className="rounded-sm border border-slate-300 px-3 py-2 w-full sm:w-40">
                         <option value="">All buildings</option>
                         {buildings.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
                     </select>
-                    <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="rounded-lg border border-slate-300 px-3 py-2 w-full sm:w-32">
+                    <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="rounded-sm border border-slate-300 px-3 py-2 w-full sm:w-32">
                         <option value="">All status</option>
                         <option value="active">Active</option>
                         <option value="left">Left</option>
                         <option value="notice">Notice</option>
                         <option value="blacklisted">Blacklisted</option>
                     </select>
-                    <select value={relationFilter} onChange={(e) => setRelationFilter(e.target.value)} className="rounded-lg border border-slate-300 px-3 py-2 w-full sm:w-40">
+                    <select value={relationFilter} onChange={(e) => setRelationFilter(e.target.value)} className="rounded-sm border border-slate-300 px-3 py-2 w-full sm:w-40">
                         <option value="">All roles</option>
                         <option value="owner">Owner</option>
                         <option value="tenant">Tenant</option>
@@ -66,7 +66,7 @@ export function TenantList() {
                     </select>
                 </div>
             </div>
-            <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
+            <div className="bg-white rounded-sm border border-slate-200 overflow-hidden">
                 {loading ? (
                     <div className="p-8 text-center text-slate-500">Loading…</div>
                 ) : (

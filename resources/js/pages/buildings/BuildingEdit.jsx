@@ -50,45 +50,45 @@ export function BuildingEdit() {
                 <span className="font-medium text-slate-900">Edit</span>
             </div>
             <h1 className="text-2xl font-bold text-slate-900">Edit Building</h1>
-            <form onSubmit={handleSubmit} className="bg-white rounded-xl border border-slate-200 p-6 space-y-4">
-                {error && <div className="p-3 rounded-lg bg-red-50 text-red-700 text-sm">{error}</div>}
+            <form onSubmit={handleSubmit} className="bg-white rounded-sm border border-slate-200 p-6 space-y-4">
+                {error && <div className="p-3 rounded-sm bg-red-50 text-red-700 text-sm">{error}</div>}
                 <div>
                     <label className="block text-sm font-medium text-slate-700 mb-1">Name *</label>
-                    <input name="name" value={form.name} onChange={handleChange} required className="w-full rounded-lg border border-slate-300 px-3 py-2" />
+                    <input name="name" value={form.name} onChange={handleChange} required className="w-full rounded-sm border border-slate-300 px-3 py-2" />
                 </div>
                 <div>
                     <label className="block text-sm font-medium text-slate-700 mb-1">Type</label>
-                    <select name="type" value={form.type} onChange={handleChange} className="w-full rounded-lg border border-slate-300 px-3 py-2">
+                    <select name="type" value={form.type} onChange={handleChange} className="w-full rounded-sm border border-slate-300 px-3 py-2">
                         <option value="building">Building</option>
                         <option value="shop">Shop</option>
                     </select>
                 </div>
                 <div>
                     <label className="block text-sm font-medium text-slate-700 mb-1">Address</label>
-                    <input name="address" value={form.address} onChange={handleChange} className="w-full rounded-lg border border-slate-300 px-3 py-2" />
+                    <input name="address" value={form.address} onChange={handleChange} className="w-full rounded-sm border border-slate-300 px-3 py-2" />
                 </div>
                 <div>
                     <label className="block text-sm font-medium text-slate-700 mb-1">Location</label>
-                    <input name="location" value={form.location} onChange={handleChange} className="w-full rounded-lg border border-slate-300 px-3 py-2" />
+                    <input name="location" value={form.location} onChange={handleChange} className="w-full rounded-sm border border-slate-300 px-3 py-2" />
                 </div>
                 <div>
                     <label className="block text-sm font-medium text-slate-700 mb-1">Image</label>
-                    <input type="file" accept="image/*" onChange={(e) => setImageFile(e.target.files?.[0] || null)} className="w-full rounded-lg border border-slate-300 px-3 py-2" />
+                    <input type="file" accept="image/*" onChange={(e) => setImageFile(e.target.files?.[0] || null)} className="w-full rounded-sm border border-slate-300 px-3 py-2" />
                 </div>
                 <div>
                     <label className="block text-sm font-medium text-slate-700 mb-1">Description</label>
-                    <textarea name="description" value={form.description} onChange={handleChange} rows={3} className="w-full rounded-lg border border-slate-300 px-3 py-2" />
+                    <textarea name="description" value={form.description} onChange={handleChange} rows={3} className="w-full rounded-sm border border-slate-300 px-3 py-2" />
                 </div>
                 <div>
                     <label className="block text-sm font-medium text-slate-700 mb-1">Status</label>
-                    <select name="status" value={form.status} onChange={handleChange} className="w-full rounded-lg border border-slate-300 px-3 py-2">
+                    <select name="status" value={form.status} onChange={handleChange} className="w-full rounded-sm border border-slate-300 px-3 py-2">
                         <option value="active">Active</option>
                         <option value="inactive">Inactive</option>
                     </select>
                 </div>
                 <div className="flex gap-2 pt-2">
-                    <button type="submit" disabled={saving} className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-50">{saving ? 'Saving...' : 'Save'}</button>
-                    <Link to="/buildings" className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">Cancel</Link>
+                    <button type="submit" disabled={saving} className="rounded-sm bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-50">{saving ? 'Saving...' : 'Save'}</button>
+                    <Link to="/buildings" className="rounded-sm border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">Cancel</Link>
                 </div>
             </form>
         </div>

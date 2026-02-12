@@ -75,36 +75,36 @@ export function UnitEdit() {
                 <span className="font-medium text-slate-900">Edit</span>
             </div>
             <h1 className="text-2xl font-bold text-slate-900">Edit Unit</h1>
-            <form onSubmit={handleSubmit} className="bg-white rounded-xl border border-slate-200 p-6 space-y-4">
-                {error && <div className="p-3 rounded-lg bg-red-50 text-red-700 text-sm">{error}</div>}
+            <form onSubmit={handleSubmit} className="bg-white rounded-sm border border-slate-200 p-6 space-y-4">
+                {error && <div className="p-3 rounded-sm bg-red-50 text-red-700 text-sm">{error}</div>}
                 <div>
                     <label className="block text-sm font-medium text-slate-700 mb-1">Building *</label>
-                    <select name="building_id" value={form.building_id} onChange={handleChange} required className="w-full rounded-lg border border-slate-300 px-3 py-2">
+                    <select name="building_id" value={form.building_id} onChange={handleChange} required className="w-full rounded-sm border border-slate-300 px-3 py-2">
                         <option value="">Select building</option>
                         {buildings.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
                     </select>
                 </div>
                 <div>
                     <label className="block text-sm font-medium text-slate-700 mb-1">Name *</label>
-                    <input name="name" value={form.name} onChange={handleChange} required className="w-full rounded-lg border border-slate-300 px-3 py-2" />
+                    <input name="name" value={form.name} onChange={handleChange} required className="w-full rounded-sm border border-slate-300 px-3 py-2" />
                 </div>
                 <div>
                     <label className="block text-sm font-medium text-slate-700 mb-1">Rent amount *</label>
-                    <input name="rent_amount" type="number" min="0" step="0.01" value={form.rent_amount} onChange={handleChange} required className="w-full rounded-lg border border-slate-300 px-3 py-2" />
+                    <input name="rent_amount" type="number" min="0" step="0.01" value={form.rent_amount} onChange={handleChange} required className="w-full rounded-sm border border-slate-300 px-3 py-2" />
                 </div>
                 <div className="grid grid-cols-2 gap-4">
-                    <div><label className="block text-sm font-medium text-slate-700 mb-1">Advance required</label><input name="advance_required" type="number" min="0" step="0.01" value={form.advance_required} onChange={handleChange} className="w-full rounded-lg border border-slate-300 px-3 py-2" /></div>
-                    <div><label className="block text-sm font-medium text-slate-700 mb-1">Electricity type</label><select name="electricity_type" value={form.electricity_type} onChange={handleChange} className="w-full rounded-lg border border-slate-300 px-3 py-2"><option value="fixed">Fixed</option><option value="meter">Meter</option></select></div>
+                    <div><label className="block text-sm font-medium text-slate-700 mb-1">Advance required</label><input name="advance_required" type="number" min="0" step="0.01" value={form.advance_required} onChange={handleChange} className="w-full rounded-sm border border-slate-300 px-3 py-2" /></div>
+                    <div><label className="block text-sm font-medium text-slate-700 mb-1">Electricity type</label><select name="electricity_type" value={form.electricity_type} onChange={handleChange} className="w-full rounded-sm border border-slate-300 px-3 py-2"><option value="fixed">Fixed</option><option value="meter">Meter</option></select></div>
                 </div>
                 <div className="grid grid-cols-2 gap-4">
-                    <div><label className="block text-sm font-medium text-slate-700 mb-1">Gas default</label><input name="gas_default" type="number" min="0" step="0.01" value={form.gas_default} onChange={handleChange} className="w-full rounded-lg border border-slate-300 px-3 py-2" /></div>
-                    <div><label className="block text-sm font-medium text-slate-700 mb-1">Water default</label><input name="water_default" type="number" min="0" step="0.01" value={form.water_default} onChange={handleChange} className="w-full rounded-lg border border-slate-300 px-3 py-2" /></div>
-                    <div><label className="block text-sm font-medium text-slate-700 mb-1">Internet default</label><input name="internet_default" type="number" min="0" step="0.01" value={form.internet_default} onChange={handleChange} className="w-full rounded-lg border border-slate-300 px-3 py-2" /></div>
-                    <div><label className="block text-sm font-medium text-slate-700 mb-1">Other default</label><input name="other_default" type="number" min="0" step="0.01" value={form.other_default} onChange={handleChange} className="w-full rounded-lg border border-slate-300 px-3 py-2" /></div>
+                    <div><label className="block text-sm font-medium text-slate-700 mb-1">Gas default</label><input name="gas_default" type="number" min="0" step="0.01" value={form.gas_default} onChange={handleChange} className="w-full rounded-sm border border-slate-300 px-3 py-2" /></div>
+                    <div><label className="block text-sm font-medium text-slate-700 mb-1">Water default</label><input name="water_default" type="number" min="0" step="0.01" value={form.water_default} onChange={handleChange} className="w-full rounded-sm border border-slate-300 px-3 py-2" /></div>
+                    <div><label className="block text-sm font-medium text-slate-700 mb-1">Internet default</label><input name="internet_default" type="number" min="0" step="0.01" value={form.internet_default} onChange={handleChange} className="w-full rounded-sm border border-slate-300 px-3 py-2" /></div>
+                    <div><label className="block text-sm font-medium text-slate-700 mb-1">Other default</label><input name="other_default" type="number" min="0" step="0.01" value={form.other_default} onChange={handleChange} className="w-full rounded-sm border border-slate-300 px-3 py-2" /></div>
                 </div>
                 <div>
                     <label className="block text-sm font-medium text-slate-700 mb-1">Status</label>
-                    <select name="status" value={form.status} onChange={handleChange} className="w-full rounded-lg border border-slate-300 px-3 py-2">
+                    <select name="status" value={form.status} onChange={handleChange} className="w-full rounded-sm border border-slate-300 px-3 py-2">
                         <option value="available">Available</option>
                         <option value="rented">Rented</option>
                         <option value="maintenance">Maintenance</option>
@@ -112,8 +112,8 @@ export function UnitEdit() {
                     </select>
                 </div>
                 <div className="flex gap-2 pt-2">
-                    <button type="submit" disabled={saving} className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-50">{saving ? 'Saving...' : 'Save'}</button>
-                    <Link to="/units" className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">Cancel</Link>
+                    <button type="submit" disabled={saving} className="rounded-sm bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-50">{saving ? 'Saving...' : 'Save'}</button>
+                    <Link to="/units" className="rounded-sm border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">Cancel</Link>
                 </div>
             </form>
         </div>

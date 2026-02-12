@@ -46,16 +46,16 @@ export function InvoiceList() {
             <div className="flex flex-col gap-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                     <h1 className="text-2xl font-bold text-slate-900">Invoices</h1>
-                    <Link to="/invoices/generate" className="inline-flex items-center justify-center rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700">Generate Invoice</Link>
+                    <Link to="/invoices/generate" className="inline-flex items-center justify-center rounded-sm bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700">Generate Invoice</Link>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
-                    <input type="search" placeholder="Search tenant..." value={search} onChange={(e) => setSearch(e.target.value)} className="rounded-lg border border-slate-300 px-3 py-2 w-full sm:w-44" />
-                    <input type="month" value={monthFilter} onChange={(e) => setMonthFilter(e.target.value)} className="rounded-lg border border-slate-300 px-3 py-2 w-full sm:w-40" />
-                    <select value={tenantIdFilter} onChange={(e) => setTenantIdFilter(e.target.value)} className="rounded-lg border border-slate-300 px-3 py-2 w-full sm:w-48">
+                    <input type="search" placeholder="Search tenant..." value={search} onChange={(e) => setSearch(e.target.value)} className="rounded-sm border border-slate-300 px-3 py-2 w-full sm:w-44" />
+                    <input type="month" value={monthFilter} onChange={(e) => setMonthFilter(e.target.value)} className="rounded-sm border border-slate-300 px-3 py-2 w-full sm:w-40" />
+                    <select value={tenantIdFilter} onChange={(e) => setTenantIdFilter(e.target.value)} className="rounded-sm border border-slate-300 px-3 py-2 w-full sm:w-48">
                         <option value="">All tenants</option>
                         {tenants.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
                     </select>
-                    <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="rounded-lg border border-slate-300 px-3 py-2 w-full sm:w-36">
+                    <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="rounded-sm border border-slate-300 px-3 py-2 w-full sm:w-36">
                         <option value="">All status</option>
                         <option value="paid">Paid</option>
                         <option value="partial">Partial</option>
@@ -63,7 +63,7 @@ export function InvoiceList() {
                     </select>
                 </div>
             </div>
-            <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
+            <div className="bg-white rounded-sm border border-slate-200 overflow-hidden">
                 {loading ? (
                     <div className="p-8 text-center text-slate-500">Loading…</div>
                 ) : (

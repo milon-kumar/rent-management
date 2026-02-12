@@ -31,12 +31,12 @@ export function InvoiceDetail() {
                 <h1 className="text-2xl font-bold text-slate-900">Invoice #{invoice.id} – {formatMonth(invoice.month)}</h1>
                 <div className="flex gap-2">
                     {(invoice.due ?? 0) > 0 && (
-                        <button type="button" onClick={() => setPaymentModalOpen(true)} className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-700">Add payment</button>
+                        <button type="button" onClick={() => setPaymentModalOpen(true)} className="rounded-sm bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-700">Add payment</button>
                     )}
-                    <Link to={'/invoices/' + id + '/edit'} className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700">Edit</Link>
+                    <Link to={'/invoices/' + id + '/edit'} className="rounded-sm bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700">Edit</Link>
                 </div>
             </div>
-            <div className="bg-white rounded-xl border border-slate-200 p-6">
+            <div className="bg-white rounded-sm border border-slate-200 p-6">
                 <h2 className="font-semibold text-slate-900 mb-3">Bill breakdown</h2>
                 <dl className="space-y-2 text-sm">
                     <div className="flex justify-between"><dt className="text-slate-600">Rent</dt><dd>৳{Number(invoice.rent_amount).toLocaleString()}</dd></div>
@@ -53,7 +53,7 @@ export function InvoiceDetail() {
                     <span className={`px-2 py-0.5 rounded-full text-xs font-medium capitalize ${statusClass}`}>{invoice.status}</span>
                 </div>
             </div>
-            <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
+            <div className="bg-white rounded-sm border border-slate-200 overflow-hidden">
                 <h2 className="font-semibold text-slate-900 p-4 border-b border-slate-200">Payments</h2>
                 {invoice.payments?.length ? (
                     <table className="min-w-full divide-y divide-slate-200">

@@ -1,11 +1,142 @@
 @import 'tailwindcss';
 
+/* Manual dark mode via .dark class on <html> */
+@custom-variant dark (&:where(.dark, .dark *));
+
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 @source '../**/*.blade.php';
 @source '../**/*.js';
 
+/* ============================================
+   RMS Design System — Enterprise SaaS
+   Primary: Indigo / Royal Blue
+   Secondary: Emerald / Teal
+   ============================================ */
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+    /* Typography — Geist-style / Inter fallback */
+    --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --font-mono: ui-monospace, 'SF Mono', monospace;
+}
+
+/* Design tokens (CSS variables) for theming */
+:root {
+    /* Backgrounds */
+    --rms-bg-page: #F8FAFC;
+    --rms-bg-card: #FFFFFF;
+    --rms-bg-sidebar: #0F172A;
+    --rms-bg-header: #FFFFFF;
+    /* Primary — Indigo / Royal Blue */
+    --rms-primary: #4F46E5;
+    --rms-primary-hover: #4338CA;
+    --rms-primary-light: #EEF2FF;
+    /* Secondary — Emerald / Teal */
+    --rms-secondary: #059669;
+    --rms-secondary-hover: #047857;
+    --rms-secondary-light: #ECFDF5;
+    /* Status */
+    --rms-paid: #10B981;
+    --rms-partial: #F59E0B;
+    --rms-unpaid: #EF4444;
+    --rms-advance: #3B82F6;
+    /* Neutrals */
+    --rms-border: #E2E8F0;
+    --rms-text: #0F172A;
+    --rms-text-muted: #64748B;
+    /* Surfaces */
+    --rms-shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+    --rms-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+    --rms-shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+    --rms-shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+    --rms-radius: 0.125rem; /* 2px - rounded-sm */
+    --rms-radius-lg: 0.25rem; /* 4px */
+}
+
+.dark {
+    --rms-bg-page: #0F172A;
+    --rms-bg-card: #1E293B;
+    --rms-bg-sidebar: #020617;
+    --rms-bg-header: #1E293B;
+    --rms-primary-light: rgba(79, 70, 229, 0.2);
+    --rms-secondary-light: rgba(5, 150, 105, 0.2);
+    --rms-border: #334155;
+    --rms-text: #F8FAFC;
+    --rms-text-muted: #94A3B8;
+    --rms-shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.3);
+    --rms-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.3);
+    --rms-shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.3);
+    --rms-shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.3);
+}
+
+/* Base */
+body {
+    background-color: var(--rms-bg-page);
+    color: var(--rms-text);
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+/* Smooth transitions for modals and panels */
+.rms-modal-enter {
+    opacity: 0;
+    transform: scale(0.96);
+}
+.rms-modal-enter-active {
+    opacity: 1;
+    transform: scale(1);
+    transition: opacity 0.2s ease, transform 0.2s ease;
+}
+.rms-modal-exit {
+    opacity: 1;
+    transform: scale(1);
+}
+.rms-modal-exit-active {
+    opacity: 0;
+    transform: scale(0.96);
+    transition: opacity 0.15s ease, transform 0.15s ease;
+}
+
+/* Card hover lift */
+.rms-card {
+    border-radius: var(--rms-radius-lg);
+    box-shadow: var(--rms-shadow);
+    transition: box-shadow 0.2s ease, transform 0.2s ease;
+}
+.rms-card:hover {
+    box-shadow: var(--rms-shadow-md);
+}
+
+/* Table row hover */
+.rms-table-row:hover {
+    background-color: var(--rms-primary-light);
+}
+.dark .rms-table-row:hover {
+    background-color: rgba(79, 70, 229, 0.15);
+}
+
+/* Button ripple (optional — use active:scale for tap) */
+button:active {
+    transform: scale(0.98);
+}
+button {
+    transition: transform 0.1s ease, box-shadow 0.2s ease;
+}
+
+/* Skeleton pulse */
+@keyframes rms-skeleton-pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+}
+.rms-skeleton {
+    animation: rms-skeleton-pulse 1.5s ease-in-out infinite;
+    background: var(--rms-border);
+    border-radius: var(--rms-radius);
+}
+
+/* Counter animation (for future animated numbers) */
+@keyframes rms-count-in {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+.rms-count {
+    animation: rms-count-in 0.3s ease-out;
 }

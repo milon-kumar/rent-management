@@ -28,12 +28,12 @@ export function TenantView() {
             <div className="flex flex-wrap items-center justify-between gap-4">
                 <h1 className="text-2xl font-bold text-slate-900">{tenant.name}</h1>
                 <div className="flex gap-2">
-                    <button type="button" onClick={() => setPaymentModalOpen(true)} className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-700">Add payment</button>
-                    <Link to={'/tenants/' + id + '/edit'} className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700">Edit</Link>
+                    <button type="button" onClick={() => setPaymentModalOpen(true)} className="rounded-sm bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-700">Add payment</button>
+                    <Link to={'/tenants/' + id + '/edit'} className="rounded-sm bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700">Edit</Link>
                 </div>
             </div>
             <div className="grid md:grid-cols-2 gap-6">
-                <div className="bg-white rounded-xl border border-slate-200 p-6">
+                <div className="bg-white rounded-sm border border-slate-200 p-6">
                     <h2 className="font-semibold text-slate-900 mb-3">Details</h2>
                     <dl className="space-y-2 text-sm">
                         <div><dt className="text-slate-500">Building / Unit</dt><dd className="font-medium">{tenant.building?.name} / {tenant.unit?.name}</dd></div>
@@ -50,7 +50,7 @@ export function TenantView() {
                     </dl>
                     {tenant.nid_image && <p className="mt-3 text-sm"><a href={'/storage/' + tenant.nid_image} target="_blank" rel="noopener noreferrer" className="text-indigo-600">View NID image</a></p>}
                 </div>
-                <div className="bg-white rounded-xl border border-slate-200 p-6">
+                <div className="bg-white rounded-sm border border-slate-200 p-6">
                     <h2 className="font-semibold text-slate-900 mb-3">Financial</h2>
                     <dl className="space-y-2 text-sm">
                         <div><dt className="text-slate-500">Advance required</dt><dd>৳{Number(tenant.advance_required).toLocaleString()}</dd></div>
@@ -60,7 +60,7 @@ export function TenantView() {
                     </dl>
                 </div>
             </div>
-            <div className="bg-slate-50 rounded-xl border border-slate-200 p-4">
+            <div className="bg-slate-50 rounded-sm border border-slate-200 p-4">
                 <details className="group">
                     <summary className="cursor-pointer text-sm font-medium text-slate-700 list-none flex items-center gap-2">
                         <span className="group-open:rotate-90 transition-transform">▶</span>
@@ -72,8 +72,8 @@ export function TenantView() {
                     </div>
                 </details>
             </div>
-            {tenant.note && <div className="bg-white rounded-xl border border-slate-200 p-6"><h2 className="font-semibold text-slate-900 mb-2">Note</h2><p className="text-sm text-slate-600">{tenant.note}</p></div>}
-            <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
+            {tenant.note && <div className="bg-white rounded-sm border border-slate-200 p-6"><h2 className="font-semibold text-slate-900 mb-2">Note</h2><p className="text-sm text-slate-600">{tenant.note}</p></div>}
+            <div className="bg-white rounded-sm border border-slate-200 overflow-hidden">
                 <h2 className="font-semibold text-slate-900 p-4 border-b border-slate-200">Monthly bills (invoice history)</h2>
                 <p className="px-4 pt-2 text-xs text-slate-500">Each row is one month. Paid = amount already paid for that month; Due = remaining for that month.</p>
                 {tenant.invoices?.length ? (
@@ -105,7 +105,7 @@ export function TenantView() {
                     </div>
                 ) : <p className="p-4 text-slate-500 text-sm">No invoices.</p>}
             </div>
-            <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
+            <div className="bg-white rounded-sm border border-slate-200 overflow-hidden">
                 <h2 className="font-semibold text-slate-900 p-4 border-b border-slate-200">Payment history</h2>
                 {tenant.payments?.length ? (
                     <div className="overflow-x-auto">

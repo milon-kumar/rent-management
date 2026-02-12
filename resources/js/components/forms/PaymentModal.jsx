@@ -77,13 +77,13 @@ export function PaymentModal({ open, tenantId, invoiceId: initialInvoiceId, type
 
     return (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50" onClick={onClose}>
-            <div className="bg-white rounded-xl shadow-xl max-w-md w-full p-6 space-y-4" onClick={(e) => e.stopPropagation()}>
+            <div className="bg-white rounded-sm shadow-xl max-w-md w-full p-6 space-y-4" onClick={(e) => e.stopPropagation()}>
                 <h2 className="text-lg font-semibold text-slate-900">Add payment</h2>
                 <form onSubmit={handleSubmit} className="space-y-4">
-                    {error && <div className="p-3 rounded-lg bg-red-50 text-red-700 text-sm">{error}</div>}
+                    {error && <div className="p-3 rounded-sm bg-red-50 text-red-700 text-sm">{error}</div>}
                     <div>
                         <label className="block text-sm font-medium text-slate-700 mb-1">Type</label>
-                        <select name="type" value={form.type} onChange={handleChange} className="w-full rounded-lg border border-slate-300 px-3 py-2">
+                        <select name="type" value={form.type} onChange={handleChange} className="w-full rounded-sm border border-slate-300 px-3 py-2">
                             <option value="rent">Rent (monthly bill)</option>
                             <option value="advance">Advance</option>
                             <option value="other">Other</option>
@@ -92,7 +92,7 @@ export function PaymentModal({ open, tenantId, invoiceId: initialInvoiceId, type
                     {form.type === 'rent' && (
                         <div className="space-y-1">
                             <label className="block text-sm font-medium text-slate-700">For month (invoice)</label>
-                            <select name="invoice_id" value={form.invoice_id} onChange={(e) => { const id = e.target.value; const inv = unpaidInvoices.find((i) => String(i.id) === id); setForm((f) => ({ ...f, invoice_id: id, amount: inv?.due ? String(inv.due) : f.amount })); }} required={form.type === 'rent'} className="w-full rounded-lg border border-slate-300 px-3 py-2">
+                            <select name="invoice_id" value={form.invoice_id} onChange={(e) => { const id = e.target.value; const inv = unpaidInvoices.find((i) => String(i.id) === id); setForm((f) => ({ ...f, invoice_id: id, amount: inv?.due ? String(inv.due) : f.amount })); }} required={form.type === 'rent'} className="w-full rounded-sm border border-slate-300 px-3 py-2">
                                 <option value="">Select month</option>
                                 {loading ? <option>Loading...</option> : unpaidInvoices.map((inv) => (
                                     <option key={inv.id} value={inv.id}>{formatMonth(inv.month)} — Due ৳{Number(inv.due ?? 0).toLocaleString()}</option>
@@ -104,27 +104,27 @@ export function PaymentModal({ open, tenantId, invoiceId: initialInvoiceId, type
                     )}
                     <div>
                         <label className="block text-sm font-medium text-slate-700 mb-1">Amount *</label>
-                        <input name="amount" type="number" min="0.01" step="0.01" value={form.amount} onChange={handleChange} required className="w-full rounded-lg border border-slate-300 px-3 py-2" />
+                        <input name="amount" type="number" min="0.01" step="0.01" value={form.amount} onChange={handleChange} required className="w-full rounded-sm border border-slate-300 px-3 py-2" />
                     </div>
                     <div>
                         <label className="block text-sm font-medium text-slate-700 mb-1">Payment method</label>
-                        <select name="payment_method" value={form.payment_method} onChange={handleChange} className="w-full rounded-lg border border-slate-300 px-3 py-2">
+                        <select name="payment_method" value={form.payment_method} onChange={handleChange} className="w-full rounded-sm border border-slate-300 px-3 py-2">
                             {PAYMENT_METHODS.map((m) => <option key={m} value={m}>{m}</option>)}
                         </select>
                     </div>
                     <div>
                         <label className="block text-sm font-medium text-slate-700 mb-1">Payment date *</label>
-                        <input name="payment_date" type="date" value={form.payment_date} onChange={handleChange} required className="w-full rounded-lg border border-slate-300 px-3 py-2" />
+                        <input name="payment_date" type="date" value={form.payment_date} onChange={handleChange} required className="w-full rounded-sm border border-slate-300 px-3 py-2" />
                     </div>
                     <div>
                         <label className="block text-sm font-medium text-slate-700 mb-1">Note</label>
-                        <input name="note" value={form.note} onChange={handleChange} className="w-full rounded-lg border border-slate-300 px-3 py-2" placeholder="Optional" />
+                        <input name="note" value={form.note} onChange={handleChange} className="w-full rounded-sm border border-slate-300 px-3 py-2" placeholder="Optional" />
                     </div>
                     <div className="flex gap-2 pt-2">
-                        <button type="submit" disabled={saving || (form.type === 'rent' && unpaidInvoices.length === 0)} className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-50">
+                        <button type="submit" disabled={saving || (form.type === 'rent' && unpaidInvoices.length === 0)} className="rounded-sm bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-50">
                             {saving ? 'Saving...' : 'Save payment'}
                         </button>
-                        <button type="button" onClick={onClose} className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">Cancel</button>
+                        <button type="button" onClick={onClose} className="rounded-sm border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">Cancel</button>
                     </div>
                 </form>
             </div>

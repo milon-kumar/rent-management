@@ -43,10 +43,10 @@ export function Collections() {
             </div>
 
             <div className="flex flex-wrap items-center gap-4">
-                <input type="search" placeholder="Search tenant, phone, NID..." value={search} onChange={(e) => setSearch(e.target.value)} className="rounded-lg border border-slate-300 px-3 py-2 w-full sm:w-56" />
+                <input type="search" placeholder="Search tenant, phone, NID..." value={search} onChange={(e) => setSearch(e.target.value)} className="rounded-sm border border-slate-300 px-3 py-2 w-full sm:w-56" />
                 <label className="flex items-center gap-2 text-sm text-slate-700">
                     <span>Building</span>
-                    <select value={buildingId} onChange={(e) => setBuildingId(e.target.value)} className="rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                    <select value={buildingId} onChange={(e) => setBuildingId(e.target.value)} className="rounded-sm border border-slate-300 px-3 py-2 text-sm">
                         <option value="">All</option>
                         {buildings.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
                     </select>
@@ -54,25 +54,25 @@ export function Collections() {
             </div>
 
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+                <div className="rounded-sm border border-slate-200 bg-white p-4 shadow-sm">
                     <p className="text-sm text-slate-600">Tenants with due</p>
                     <p className="mt-1 text-xl font-bold text-slate-900">{summary.total_tenants_with_due ?? 0}</p>
                 </div>
-                <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+                <div className="rounded-sm border border-slate-200 bg-white p-4 shadow-sm">
                     <p className="text-sm text-slate-600">Advance due</p>
                     <p className="mt-1 text-xl font-bold text-amber-700">৳{Number(summary.total_advance_due ?? 0).toLocaleString()}</p>
                 </div>
-                <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+                <div className="rounded-sm border border-slate-200 bg-white p-4 shadow-sm">
                     <p className="text-sm text-slate-600">Rent outstanding</p>
                     <p className="mt-1 text-xl font-bold text-red-600">৳{Number(summary.total_rent_outstanding ?? 0).toLocaleString()}</p>
                 </div>
-                <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+                <div className="rounded-sm border border-slate-200 bg-white p-4 shadow-sm">
                     <p className="text-sm text-slate-600">Grand total due</p>
                     <p className="mt-1 text-xl font-bold text-slate-900">৳{Number(summary.grand_total_due ?? 0).toLocaleString()}</p>
                 </div>
             </div>
 
-            <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
+            <div className="bg-white rounded-sm border border-slate-200 overflow-hidden">
                 <h2 className="font-semibold text-slate-900 p-4 border-b border-slate-200">Who to collect from</h2>
                 {loading ? (
                     <div className="p-8 text-center text-slate-500">Loading…</div>
@@ -108,7 +108,7 @@ export function Collections() {
                                         <td className="px-4 py-3 text-sm text-slate-600">{row.last_payment_date ? formatDate(row.last_payment_date) : '—'}</td>
                                         <td className="px-4 py-3 text-right">
                                             <Link to={`/tenants/${row.id}`} className="text-indigo-600 hover:underline text-sm mr-3">View</Link>
-                                            <button type="button" onClick={() => setPaymentModal({ open: true, tenantId: row.id })} className="rounded-lg bg-emerald-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-emerald-700">Collect</button>
+                                            <button type="button" onClick={() => setPaymentModal({ open: true, tenantId: row.id })} className="rounded-sm bg-emerald-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-emerald-700">Collect</button>
                                         </td>
                                     </tr>
                                 ))}

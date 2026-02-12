@@ -54,23 +54,23 @@ export function InvoiceGenerate() {
                 <span className="font-medium text-slate-900">Generate</span>
             </div>
             <h1 className="text-2xl font-bold text-slate-900">Generate Invoices</h1>
-            <form onSubmit={handleSubmit} className="bg-white rounded-xl border border-slate-200 p-6 space-y-4">
-                {error && <div className="p-3 rounded-lg bg-red-50 text-red-700 text-sm">{error}</div>}
-                {message && <div className="p-3 rounded-lg bg-emerald-50 text-emerald-700 text-sm">{message}</div>}
+            <form onSubmit={handleSubmit} className="bg-white rounded-sm border border-slate-200 p-6 space-y-4">
+                {error && <div className="p-3 rounded-sm bg-red-50 text-red-700 text-sm">{error}</div>}
+                {message && <div className="p-3 rounded-sm bg-emerald-50 text-emerald-700 text-sm">{message}</div>}
                 <div>
                     <label className="block text-sm font-medium text-slate-700 mb-1">Month *</label>
-                    <input type="month" value={month} onChange={(e) => setMonth(e.target.value)} required className="w-full rounded-lg border border-slate-300 px-3 py-2" />
+                    <input type="month" value={month} onChange={(e) => setMonth(e.target.value)} required className="w-full rounded-sm border border-slate-300 px-3 py-2" />
                 </div>
                 <div>
                     <label className="block text-sm font-medium text-slate-700 mb-1">Building (optional)</label>
-                    <select value={buildingId} onChange={(e) => setBuildingId(e.target.value)} className="w-full rounded-lg border border-slate-300 px-3 py-2">
+                    <select value={buildingId} onChange={(e) => setBuildingId(e.target.value)} className="w-full rounded-sm border border-slate-300 px-3 py-2">
                         <option value="">All buildings</option>
                         {buildings.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
                     </select>
                 </div>
                 <div>
                     <label className="block text-sm font-medium text-slate-700 mb-1">Tenants (optional – leave empty for all active)</label>
-                    <div className="max-h-48 overflow-y-auto border border-slate-200 rounded-lg p-2 space-y-1">
+                    <div className="max-h-48 overflow-y-auto border border-slate-200 rounded-sm p-2 space-y-1">
                         {activeTenants.length === 0 ? (
                             <p className="text-slate-500 text-sm">No active tenants. Add a building filter or create tenants.</p>
                         ) : (
@@ -84,10 +84,10 @@ export function InvoiceGenerate() {
                     </div>
                 </div>
                 <div className="flex gap-2 pt-2">
-                    <button type="submit" disabled={saving} className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-50">
+                    <button type="submit" disabled={saving} className="rounded-sm bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-50">
                         {saving ? 'Generating...' : 'Generate'}
                     </button>
-                    <Link to="/invoices" className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">Cancel</Link>
+                    <Link to="/invoices" className="rounded-sm border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">Cancel</Link>
                 </div>
             </form>
         </div>

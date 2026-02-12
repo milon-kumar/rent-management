@@ -20,14 +20,14 @@ export function Settings() {
     return (
         <div className="space-y-6">
             <h1 className="text-2xl font-bold text-slate-900">Settings</h1>
-            <div className="bg-white rounded-xl border border-slate-200 p-6 space-y-4 max-w-2xl">
+            <div className="bg-white rounded-sm border border-slate-200 p-6 space-y-4 max-w-2xl">
                 <div>
                     <label className="block text-sm font-medium text-slate-700 mb-1">Agreement template (e.g. {'{{tenant_name}}'})</label>
                     <textarea
                         value={settings.agreement_template ?? ''}
                         onChange={(e) => setSettings((s) => ({ ...s, agreement_template: e.target.value }))}
                         rows={4}
-                        className="w-full rounded-lg border border-slate-300 px-3 py-2"
+                        className="w-full rounded-sm border border-slate-300 px-3 py-2"
                     />
                 </div>
                 <div>
@@ -36,14 +36,14 @@ export function Settings() {
                         value={settings.invoice_template ?? ''}
                         onChange={(e) => setSettings((s) => ({ ...s, invoice_template: e.target.value }))}
                         rows={4}
-                        className="w-full rounded-lg border border-slate-300 px-3 py-2"
+                        className="w-full rounded-sm border border-slate-300 px-3 py-2"
                     />
                 </div>
                 <button
                     type="button"
                     onClick={handleSave}
                     disabled={saving}
-                    className="px-4 py-2 rounded-lg bg-indigo-600 text-white font-medium hover:bg-indigo-700 disabled:opacity-50"
+                    className="px-4 py-2 rounded-sm bg-indigo-600 text-white font-medium hover:bg-indigo-700 disabled:opacity-50"
                 >
                     {saving ? 'Saving…' : 'Save settings'}
                 </button>

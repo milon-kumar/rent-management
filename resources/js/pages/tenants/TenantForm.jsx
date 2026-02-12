@@ -116,22 +116,22 @@ export function TenantForm() {
                 <span className="font-medium text-slate-900">Add Tenant</span>
             </div>
             <h1 className="text-2xl font-bold text-slate-900">Add Tenant</h1>
-            <form onSubmit={handleSubmit} className="bg-white rounded-xl border border-slate-200 p-6 space-y-5">
-                {error && <div className="p-3 rounded-lg bg-red-50 text-red-700 text-sm">{error}</div>}
+            <form onSubmit={handleSubmit} className="bg-white rounded-sm border border-slate-200 p-6 space-y-5">
+                {error && <div className="p-3 rounded-sm bg-red-50 text-red-700 text-sm">{error}</div>}
 
                 <div>
                     <label className="block text-sm font-medium text-slate-700 mb-1">Full Name *</label>
-                    <input name="name" value={form.name} onChange={handleChange} required className="w-full rounded-lg border border-slate-300 px-3 py-2" placeholder="Full name" />
+                    <input name="name" value={form.name} onChange={handleChange} required className="w-full rounded-sm border border-slate-300 px-3 py-2" placeholder="Full name" />
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                         <label className="block text-sm font-medium text-slate-700 mb-1">NID / Passport Number *</label>
-                        <input name="nid_number" value={form.nid_number} onChange={handleChange} required className="w-full rounded-lg border border-slate-300 px-3 py-2" />
+                        <input name="nid_number" value={form.nid_number} onChange={handleChange} required className="w-full rounded-sm border border-slate-300 px-3 py-2" />
                     </div>
                     <div>
                         <label className="block text-sm font-medium text-slate-700 mb-1">NID Image *</label>
-                        <input ref={nidInputRef} type="file" accept="image/*" onChange={handleNidChange} required className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+                        <input ref={nidInputRef} type="file" accept="image/*" onChange={handleNidChange} required className="w-full rounded-sm border border-slate-300 px-3 py-2 text-sm" />
                         {nidPreview && (
                             <div className="mt-2 relative inline-block">
                                 <img src={nidPreview} alt="NID preview" className="h-24 rounded border object-cover" />
@@ -144,25 +144,25 @@ export function TenantForm() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                         <label className="block text-sm font-medium text-slate-700 mb-1">Phone Number 1 *</label>
-                        <input name="phone1" type="tel" value={form.phone1} onChange={handleChange} required className="w-full rounded-lg border border-slate-300 px-3 py-2" placeholder="Numbers only" />
+                        <input name="phone1" type="tel" value={form.phone1} onChange={handleChange} required className="w-full rounded-sm border border-slate-300 px-3 py-2" placeholder="Numbers only" />
                     </div>
                     <div>
                         <label className="block text-sm font-medium text-slate-700 mb-1">Phone Number 2</label>
-                        <input name="phone2" type="tel" value={form.phone2} onChange={handleChange} className="w-full rounded-lg border border-slate-300 px-3 py-2" />
+                        <input name="phone2" type="tel" value={form.phone2} onChange={handleChange} className="w-full rounded-sm border border-slate-300 px-3 py-2" />
                     </div>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                         <label className="block text-sm font-medium text-slate-700 mb-1">Building *</label>
-                        <select name="building_id" value={form.building_id} onChange={handleChange} required className="w-full rounded-lg border border-slate-300 px-3 py-2">
+                        <select name="building_id" value={form.building_id} onChange={handleChange} required className="w-full rounded-sm border border-slate-300 px-3 py-2">
                             <option value="">Select building</option>
                             {buildings.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
                         </select>
                     </div>
                     <div>
                         <label className="block text-sm font-medium text-slate-700 mb-1">Unit / Flat *</label>
-                        <select name="unit_id" value={form.unit_id} onChange={handleChange} required className="w-full rounded-lg border border-slate-300 px-3 py-2" disabled={!form.building_id}>
+                        <select name="unit_id" value={form.unit_id} onChange={handleChange} required className="w-full rounded-sm border border-slate-300 px-3 py-2" disabled={!form.building_id}>
                             <option value="">Select unit</option>
                             {units.map((u) => <option key={u.id} value={u.id}>{u.name}</option>)}
                         </select>
@@ -171,30 +171,30 @@ export function TenantForm() {
 
                 <div>
                     <label className="block text-sm font-medium text-slate-700 mb-1">Number of Family Members *</label>
-                    <input name="family_members" type="number" min="0" value={form.family_members} onChange={handleChange} required className="w-full rounded-lg border border-slate-300 px-3 py-2" />
+                    <input name="family_members" type="number" min="0" value={form.family_members} onChange={handleChange} required className="w-full rounded-sm border border-slate-300 px-3 py-2" />
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                         <label className="block text-sm font-medium text-slate-700 mb-1">Profession</label>
-                        <input name="profession" value={form.profession} onChange={handleChange} className="w-full rounded-lg border border-slate-300 px-3 py-2" />
+                        <input name="profession" value={form.profession} onChange={handleChange} className="w-full rounded-sm border border-slate-300 px-3 py-2" />
                     </div>
                     <div>
                         <label className="block text-sm font-medium text-slate-700 mb-1">Work Location</label>
-                        <input name="work_location" value={form.work_location} onChange={handleChange} className="w-full rounded-lg border border-slate-300 px-3 py-2" />
+                        <input name="work_location" value={form.work_location} onChange={handleChange} className="w-full rounded-sm border border-slate-300 px-3 py-2" />
                     </div>
                 </div>
 
                 <div>
                     <label className="block text-sm font-medium text-slate-700 mb-1">Status (role)</label>
-                    <select name="relation_status" value={form.relation_status} onChange={handleChange} className="w-full rounded-lg border border-slate-300 px-3 py-2">
+                    <select name="relation_status" value={form.relation_status} onChange={handleChange} className="w-full rounded-sm border border-slate-300 px-3 py-2">
                         {RELATION_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
                     </select>
                 </div>
 
                 <div>
                     <label className="block text-sm font-medium text-slate-700 mb-1">Photo (multiple)</label>
-                    <input ref={photoInputRef} type="file" accept="image/*" multiple onChange={handlePhotoChange} className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+                    <input ref={photoInputRef} type="file" accept="image/*" multiple onChange={handlePhotoChange} className="w-full rounded-sm border border-slate-300 px-3 py-2 text-sm" />
                     {photoPreviews.length > 0 && (
                         <div className="flex flex-wrap gap-2 mt-2">
                             {photoPreviews.map((src, i) => (
@@ -209,16 +209,16 @@ export function TenantForm() {
 
                 <div>
                     <label className="block text-sm font-medium text-slate-700 mb-1">Advance required *</label>
-                    <input name="advance_required" type="number" min="0" step="0.01" value={form.advance_required} onChange={handleChange} className="w-full rounded-lg border border-slate-300 px-3 py-2" />
+                    <input name="advance_required" type="number" min="0" step="0.01" value={form.advance_required} onChange={handleChange} className="w-full rounded-sm border border-slate-300 px-3 py-2" />
                 </div>
                 <div className="grid grid-cols-3 gap-4">
-                    <div><label className="block text-sm font-medium text-slate-700 mb-1">Rent start *</label><input name="rent_start_date" type="date" value={form.rent_start_date} onChange={handleChange} required className="w-full rounded-lg border border-slate-300 px-3 py-2" /></div>
-                    <div><label className="block text-sm font-medium text-slate-700 mb-1">Agreement start *</label><input name="agreement_start" type="date" value={form.agreement_start} onChange={handleChange} required className="w-full rounded-lg border border-slate-300 px-3 py-2" /></div>
-                    <div><label className="block text-sm font-medium text-slate-700 mb-1">Agreement end *</label><input name="agreement_end" type="date" value={form.agreement_end} onChange={handleChange} required className="w-full rounded-lg border border-slate-300 px-3 py-2" /></div>
+                    <div><label className="block text-sm font-medium text-slate-700 mb-1">Rent start *</label><input name="rent_start_date" type="date" value={form.rent_start_date} onChange={handleChange} required className="w-full rounded-sm border border-slate-300 px-3 py-2" /></div>
+                    <div><label className="block text-sm font-medium text-slate-700 mb-1">Agreement start *</label><input name="agreement_start" type="date" value={form.agreement_start} onChange={handleChange} required className="w-full rounded-sm border border-slate-300 px-3 py-2" /></div>
+                    <div><label className="block text-sm font-medium text-slate-700 mb-1">Agreement end *</label><input name="agreement_end" type="date" value={form.agreement_end} onChange={handleChange} required className="w-full rounded-sm border border-slate-300 px-3 py-2" /></div>
                 </div>
                 <div>
                     <label className="block text-sm font-medium text-slate-700 mb-1">Tenant status</label>
-                    <select name="status" value={form.status} onChange={handleChange} className="w-full rounded-lg border border-slate-300 px-3 py-2">
+                    <select name="status" value={form.status} onChange={handleChange} className="w-full rounded-sm border border-slate-300 px-3 py-2">
                         <option value="active">Active</option>
                         <option value="left">Left</option>
                         <option value="notice">Notice</option>
@@ -227,7 +227,7 @@ export function TenantForm() {
                 </div>
                 <div>
                     <label className="block text-sm font-medium text-slate-700 mb-1">Note</label>
-                    <textarea name="note" value={form.note} onChange={handleChange} rows={2} className="w-full rounded-lg border border-slate-300 px-3 py-2" />
+                    <textarea name="note" value={form.note} onChange={handleChange} rows={2} className="w-full rounded-sm border border-slate-300 px-3 py-2" />
                 </div>
 
                 <div className="flex items-start gap-2">
@@ -236,8 +236,8 @@ export function TenantForm() {
                 </div>
 
                 <div className="flex gap-2 pt-2">
-                    <button type="submit" disabled={saving} className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-50">{saving ? 'Saving...' : 'Save'}</button>
-                    <Link to="/tenants" className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">Cancel</Link>
+                    <button type="submit" disabled={saving} className="rounded-sm bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-50">{saving ? 'Saving...' : 'Save'}</button>
+                    <Link to="/tenants" className="rounded-sm border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">Cancel</Link>
                 </div>
             </form>
         </div>
