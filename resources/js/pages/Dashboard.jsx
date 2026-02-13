@@ -63,17 +63,19 @@ export function Dashboard() {
     const [data, setData] = useState(null);
     const [loading, setLoading] = useState(true);
     const [buildingId, setBuildingId] = useState('');
+    const [month, setMonth] = useState(new Date().toISOString().slice(0, 7));
     const [activeTab, setActiveTab] = useState('overview');
 
     const fetchDashboard = () => {
-        const params = buildingId ? { building_id: buildingId } : {};
+        const params = { month };
+        if (buildingId) params.building_id = buildingId;
         api.get('/dashboard', { params }).then(({ data: res }) => { setData(res); setLoading(false); }).catch(() => setLoading(false));
     };
 
     useEffect(() => {
         setLoading(true);
         fetchDashboard();
-    }, [buildingId]);
+    }, [buildingId, month]);
 
     if (loading) return <DashboardSkeleton />;
 
@@ -132,6 +134,15 @@ export function Dashboard() {
                             ))}
                         </select>
                     </label>
+                    <label className="flex items-center gap-2">
+                        <span className="text-sm font-medium text-slate-700 dark:text-slate-300">Month</span>
+                        <input
+                            type="month"
+                            value={month}
+                            onChange={(e) => setMonth(e.target.value)}
+                            className="rounded-sm border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 px-3 py-2 text-sm font-medium text-slate-800 dark:text-slate-200 shadow-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
+                        />
+                    </label>
                     <Link to="/collections" className="inline-flex items-center gap-2 rounded-sm bg-emerald-600 px-5 py-2.5 text-sm font-medium text-white shadow-md shadow-emerald-600/25 hover:bg-emerald-700 transition-all">Collect payment</Link>
                 </div>
             </div>
@@ -144,11 +155,10 @@ export function Dashboard() {
                             key={tab.id}
                             type="button"
                             onClick={() => setActiveTab(tab.id)}
-                            className={`inline-flex items-center gap-2 rounded-t-lg border-b-2 px-4 py-3 text-sm font-medium transition-colors ${
-                                activeTab === tab.id
+                            className={`inline-flex items-center gap-2 rounded-t-lg border-b-2 px-4 py-3 text-sm font-medium transition-colors ${activeTab === tab.id
                                     ? 'border-indigo-500 text-indigo-600'
                                     : 'border-transparent text-slate-500 hover:border-slate-300 hover:text-slate-700'
-                            }`}
+                                }`}
                         >
                             <span>{tab.icon}</span>
                             {tab.label}
@@ -184,7 +194,7 @@ export function Dashboard() {
                                 <LineChart data={trend} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
                                     <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
                                     <XAxis dataKey="label" tick={{ fontSize: 11 }} />
-                                    <YAxis tick={{ fontSize: 11 }} tickFormatter={(v) => `৳${v >= 1000 ? (v/1000)+'k' : v}`} />
+                                    <YAxis tick={{ fontSize: 11 }} tickFormatter={(v) => `৳${v >= 1000 ? (v / 1000) + 'k' : v}`} />
                                     <Tooltip formatter={formatTooltipValue} />
                                     <Legend />
                                     <Line type="monotone" dataKey="rent" name="Rent" stroke={CHART_COLORS.rent} strokeWidth={2} dot={{ r: 3 }} />
@@ -215,7 +225,7 @@ export function Dashboard() {
                             <BarChart data={trendWithPending} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
                                 <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
                                 <XAxis dataKey="label" tick={{ fontSize: 11 }} />
-                                <YAxis tick={{ fontSize: 11 }} tickFormatter={(v) => `৳${v >= 1000 ? (v/1000)+'k' : v}`} />
+                                <YAxis tick={{ fontSize: 11 }} tickFormatter={(v) => `৳${v >= 1000 ? (v / 1000) + 'k' : v}`} />
                                 <Tooltip formatter={formatTooltipValue} />
                                 <Bar dataKey="pending" name="Pending (Rent − Collected)" fill={CHART_COLORS.unpaid} radius={[4, 4, 0, 0]} />
                             </BarChart>
@@ -278,7 +288,7 @@ export function Dashboard() {
                                 <ComposedChart data={trend} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
                                     <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
                                     <XAxis dataKey="label" tick={{ fontSize: 11 }} />
-                                    <YAxis tick={{ fontSize: 11 }} tickFormatter={(v) => `৳${v >= 1000 ? (v/1000)+'k' : v}`} />
+                                    <YAxis tick={{ fontSize: 11 }} tickFormatter={(v) => `৳${v >= 1000 ? (v / 1000) + 'k' : v}`} />
                                     <Tooltip formatter={formatTooltipValue} />
                                     <Legend />
                                     <Bar dataKey="rent" name="Rent" fill={CHART_COLORS.rent} radius={[4, 4, 0, 0]} />
@@ -301,12 +311,12 @@ export function Dashboard() {
                             <ResponsiveContainer width="100%" height={280}>
                                 <AreaChart data={trend} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
                                     <defs>
-                                        <linearGradient id="ovRent" x1="0" y1="0" x2="0" y2="1"><stop offset="5%" stopColor={CHART_COLORS.rent} stopOpacity={0.3}/><stop offset="95%" stopColor={CHART_COLORS.rent} stopOpacity={0}/></linearGradient>
-                                        <linearGradient id="ovCollected" x1="0" y1="0" x2="0" y2="1"><stop offset="5%" stopColor={CHART_COLORS.collected} stopOpacity={0.3}/><stop offset="95%" stopColor={CHART_COLORS.collected} stopOpacity={0}/></linearGradient>
+                                        <linearGradient id="ovRent" x1="0" y1="0" x2="0" y2="1"><stop offset="5%" stopColor={CHART_COLORS.rent} stopOpacity={0.3} /><stop offset="95%" stopColor={CHART_COLORS.rent} stopOpacity={0} /></linearGradient>
+                                        <linearGradient id="ovCollected" x1="0" y1="0" x2="0" y2="1"><stop offset="5%" stopColor={CHART_COLORS.collected} stopOpacity={0.3} /><stop offset="95%" stopColor={CHART_COLORS.collected} stopOpacity={0} /></linearGradient>
                                     </defs>
                                     <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
                                     <XAxis dataKey="label" tick={{ fontSize: 11 }} />
-                                    <YAxis tick={{ fontSize: 11 }} tickFormatter={(v) => `৳${v >= 1000 ? (v/1000)+'k' : v}`} />
+                                    <YAxis tick={{ fontSize: 11 }} tickFormatter={(v) => `৳${v >= 1000 ? (v / 1000) + 'k' : v}`} />
                                     <Tooltip formatter={formatTooltipValue} />
                                     <Area type="monotone" dataKey="rent" name="Rent" stroke={CHART_COLORS.rent} fill="url(#ovRent)" strokeWidth={2} />
                                     <Area type="monotone" dataKey="collected" name="Collected" stroke={CHART_COLORS.collected} fill="url(#ovCollected)" strokeWidth={2} />
@@ -406,7 +416,7 @@ export function Dashboard() {
                                 <AreaChart data={paymentsByMonth} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
                                     <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
                                     <XAxis dataKey="label" tick={{ fontSize: 11 }} />
-                                    <YAxis tick={{ fontSize: 11 }} tickFormatter={(v) => `৳${v >= 1000 ? (v/1000)+'k' : v}`} />
+                                    <YAxis tick={{ fontSize: 11 }} tickFormatter={(v) => `৳${v >= 1000 ? (v / 1000) + 'k' : v}`} />
                                     <Tooltip formatter={formatTooltipValue} />
                                     <Legend />
                                     <Area type="monotone" dataKey="rent" name="Rent" stackId="1" stroke={CHART_COLORS.rent} fill={CHART_COLORS.rent} fillOpacity={0.7} />
@@ -460,7 +470,7 @@ export function Dashboard() {
                                 <ResponsiveContainer width="100%" height={320}>
                                     <BarChart data={defaultersChartData} layout="vertical" margin={{ top: 5, right: 30, left: 90, bottom: 5 }}>
                                         <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                                        <XAxis type="number" tick={{ fontSize: 11 }} tickFormatter={(v) => `৳${v >= 1000 ? (v/1000)+'k' : v}`} />
+                                        <XAxis type="number" tick={{ fontSize: 11 }} tickFormatter={(v) => `৳${v >= 1000 ? (v / 1000) + 'k' : v}`} />
                                         <YAxis type="category" dataKey="name" width={85} tick={{ fontSize: 10 }} />
                                         <Tooltip formatter={(v) => `৳${Number(v).toLocaleString()}`} />
                                         <Bar dataKey="outstanding" name="Outstanding" fill="#ef4444" radius={[0, 4, 4, 0]} />
@@ -521,7 +531,7 @@ export function Dashboard() {
                                         <BarChart data={buildingsSummary} margin={{ top: 10, right: 10, left: 0, bottom: 60 }}>
                                             <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
                                             <XAxis dataKey="name" angle={-35} textAnchor="end" height={60} tick={{ fontSize: 10 }} />
-                                            <YAxis tick={{ fontSize: 11 }} tickFormatter={(v) => `৳${v >= 1000 ? (v/1000)+'k' : v}`} />
+                                            <YAxis tick={{ fontSize: 11 }} tickFormatter={(v) => `৳${v >= 1000 ? (v / 1000) + 'k' : v}`} />
                                             <Tooltip formatter={formatTooltipValue} />
                                             <Bar dataKey="rent_this_month" name="Rent" fill="#6366f1" radius={[4, 4, 0, 0]} />
                                         </BarChart>
@@ -532,7 +542,7 @@ export function Dashboard() {
                                         <BarChart data={buildingsSummary} margin={{ top: 10, right: 10, left: 0, bottom: 60 }}>
                                             <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
                                             <XAxis dataKey="name" angle={-35} textAnchor="end" height={60} tick={{ fontSize: 10 }} />
-                                            <YAxis tick={{ fontSize: 11 }} tickFormatter={(v) => `৳${v >= 1000 ? (v/1000)+'k' : v}`} />
+                                            <YAxis tick={{ fontSize: 11 }} tickFormatter={(v) => `৳${v >= 1000 ? (v / 1000) + 'k' : v}`} />
                                             <Tooltip formatter={formatTooltipValue} />
                                             <Bar dataKey="collected_this_month" name="Collected" fill="#10b981" radius={[4, 4, 0, 0]} />
                                         </BarChart>
@@ -543,7 +553,7 @@ export function Dashboard() {
                                         <BarChart data={buildingsSummary} margin={{ top: 10, right: 10, left: 0, bottom: 60 }}>
                                             <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
                                             <XAxis dataKey="name" angle={-35} textAnchor="end" height={60} tick={{ fontSize: 10 }} />
-                                            <YAxis tick={{ fontSize: 11 }} tickFormatter={(v) => `৳${v >= 1000 ? (v/1000)+'k' : v}`} />
+                                            <YAxis tick={{ fontSize: 11 }} tickFormatter={(v) => `৳${v >= 1000 ? (v / 1000) + 'k' : v}`} />
                                             <Tooltip formatter={formatTooltipValue} />
                                             <Legend />
                                             <Bar dataKey="outstanding" name="Outstanding" fill="#ef4444" radius={[4, 4, 0, 0]} />

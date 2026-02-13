@@ -106,7 +106,7 @@ export function UnitEdit() {
                     <label className="block text-sm font-medium text-slate-700 mb-1">Status</label>
                     <select name="status" value={form.status} onChange={handleChange} className="w-full rounded-sm border border-slate-300 px-3 py-2">
                         <option value="available">Available</option>
-                        <option value="rented">Rented</option>
+                        <option value="rented">Booked</option>
                         <option value="maintenance">Maintenance</option>
                         <option value="reserved">Reserved</option>
                     </select>

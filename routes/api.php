@@ -24,6 +24,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::put('invoices/{invoice}', [App\Http\Controllers\Api\InvoiceController::class, 'update']);
     Route::delete('invoices/{invoice}', [App\Http\Controllers\Api\InvoiceController::class, 'destroy']);
     Route::get('invoices/{invoice}/payments', [App\Http\Controllers\Api\InvoiceController::class, 'payments']);
+    Route::get('invoices/tenant/{tenant}/pdf', [App\Http\Controllers\Api\InvoiceController::class, 'tenantPdf']);
 
     Route::apiResource('payments', App\Http\Controllers\Api\PaymentController::class)->only(['index', 'store', 'show']);
 

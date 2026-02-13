@@ -19,9 +19,11 @@ class DashboardController extends Controller
     {
         $invoiceService = app(InvoiceService::class);
         $buildingId = $request->filled('building_id') ? (int) $request->building_id : null;
-        $monthStart = now()->startOfMonth()->toDateString();
-        $monthEnd = now()->endOfMonth()->toDateString();
-        $currentMonth = now()->format('Y-m');
+        $month = $request->input('month', now()->format('Y-m'));
+        $date = Carbon::createFromFormat('Y-m', $month);
+        $monthStart = $date->copy()->startOfMonth()->toDateString();
+        $monthEnd = $date->copy()->endOfMonth()->toDateString();
+        $currentMonth = $month;
 
         $buildings = Building::orderBy('name')->get(['id', 'name']);
 
@@ -37,28 +39,62 @@ class DashboardController extends Controller
 
         $totalBuildings = $buildingId ? 1 : Building::count();
         $totalUnits = $unitQuery->count();
-        $rentedUnits = (clone $unitQuery)->where('status', 'rented')->count();
-        $availableUnits = (clone $unitQuery)->where('status', 'available')->count();
-        $maintenanceUnits = (clone $unitQuery)->where('status', 'maintenance')->count();
-        $reservedUnits = (clone $unitQuery)->where('status', 'reserved')->count();
+
+        // Calculate historical occupancy based on tenants active during the selected month
+        $rentedUnitsQuery = Tenant::query()
+            ->where('agreement_start', '<=', $monthEnd)
+            ->where(function ($q) use ($monthStart) {
+                $q->whereNull('agreement_end')
+                    ->orWhere('agreement_end', '>=', $monthStart);
+            })
+            ->where('agreement_accepted', true);
+
+        if ($buildingId) {
+            $rentedUnitsQuery->where('building_id', $buildingId);
+        }
+
+        $rentedUnits = $rentedUnitsQuery->distinct('unit_id')->count('unit_id');
+
+        // For historical data, we assume non-rented units were available (ignoring maintenance history if not tracked)
+        // If viewing current month, we can use actual statuses
+        $isCurrentMonth = $currentMonth === now()->format('Y-m');
+
+        if ($isCurrentMonth) {
+            $rentedUnits = (clone $unitQuery)->where('status', 'rented')->count();
+            $availableUnits = (clone $unitQuery)->where('status', 'available')->count();
+            $maintenanceUnits = (clone $unitQuery)->where('status', 'maintenance')->count();
+            $reservedUnits = (clone $unitQuery)->where('status', 'reserved')->count();
+        } else {
+            $availableUnits = max(0, $totalUnits - $rentedUnits);
+            $maintenanceUnits = 0; // Not tracked historically
+            $reservedUnits = 0;   // Not tracked historically
+        }
 
         $rentThisMonth = (float) (clone $invoiceQuery)->where('month', $currentMonth)->sum('total_amount');
         $collectedThisMonth = (float) Payment::where('type', 'rent')
             ->whereBetween('payment_date', [$monthStart, $monthEnd])
-            ->when($buildingId, fn ($q) => $q->whereHas('tenant', fn ($t) => $t->where('building_id', $buildingId)))
+            ->when($buildingId, fn($q) => $q->whereHas('tenant', fn($t) => $t->where('building_id', $buildingId)))
             ->sum('amount');
 
         $invoicesForOutstanding = $buildingId
             ? Invoice::where('building_id', $buildingId)->get()
             : Invoice::all();
-        $totalOutstanding = (float) $invoicesForOutstanding->sum(fn ($inv) => $invoiceService->getInvoiceDue($inv));
+        $totalOutstanding = (float) $invoicesForOutstanding->sum(fn($inv) => $invoiceService->getInvoiceDue($inv));
 
-        $tenantsForAdvance = (clone $tenantQuery)->where('status', 'active')->get();
-        $totalAdvanceDue = (float) $tenantsForAdvance->sum(fn ($t) => $invoiceService->getAdvanceDueForTenant($t));
+        $tenantsForAdvance = Tenant::query()->where('status', 'active');
+        if ($buildingId)
+            $tenantsForAdvance->where('building_id', $buildingId);
+        $totalAdvanceDue = (float) $tenantsForAdvance->get()->sum(fn($t) => $invoiceService->getAdvanceDueForTenant($t));
 
-        $activeTenants = (clone $tenantQuery)->where('status', 'active')->with('invoices')->get();
+        // Get tenants relevant to the selected period for the list, or active ones if current
+        $activeTenants = Tenant::query()->where('status', 'active');
+        if ($buildingId)
+            $activeTenants->where('building_id', $buildingId);
+
         $defaulters = [];
-        foreach ($activeTenants as $tenant) {
+        $activeTenantsList = $activeTenants->get();
+        foreach ($activeTenantsList as $tenant) {
+            $invoiceService->syncInvoices($tenant);
             $out = $invoiceService->getTotalOutstandingForTenant($tenant);
             if ($out > 0) {
                 $defaulters[] = [
@@ -70,33 +106,36 @@ class DashboardController extends Controller
                 ];
             }
         }
-        usort($defaulters, fn ($a, $b) => $b['outstanding'] <=> $a['outstanding']);
+        usort($defaulters, fn($a, $b) => $b['outstanding'] <=> $a['outstanding']);
 
         $recentPayments = Payment::with(['tenant:id,name,building_id', 'tenant.building:id,name', 'invoice:id,month'])
-            ->when($buildingId, fn ($q) => $q->whereHas('tenant', fn ($t) => $t->where('building_id', $buildingId)))
+            ->when($buildingId, fn($q) => $q->whereHas('tenant', fn($t) => $t->where('building_id', $buildingId)))
+            ->whereBetween('payment_date', [$monthStart, $monthEnd])
             ->orderByDesc('payment_date')
-            ->limit(12)
+            ->limit(20)
             ->get();
 
         $occupancyRate = $totalUnits > 0 ? round(($rentedUnits / $totalUnits) * 100, 1) : 0;
         $collectionRate = $rentThisMonth > 0 ? round(($collectedThisMonth / $rentThisMonth) * 100, 1) : 100;
 
         $monthlyTrend = [];
+        // Trend ending at the selected month
         for ($i = 11; $i >= 0; $i--) {
-            $date = now()->subMonths($i);
-            $month = $date->format('Y-m');
-            $mStart = $date->copy()->startOfMonth()->toDateString();
-            $mEnd = $date->copy()->endOfMonth()->toDateString();
-            $rent = (float) Invoice::when($buildingId, fn ($q) => $q->where('building_id', $buildingId))
-                ->where('month', $month)->sum('total_amount');
+            $d = $date->copy()->subMonths($i);
+            $m = $d->format('Y-m');
+            $mStart = $d->copy()->startOfMonth()->toDateString();
+            $mEnd = $d->copy()->endOfMonth()->toDateString();
+
+            $rent = (float) Invoice::when($buildingId, fn($q) => $q->where('building_id', $buildingId))
+                ->where('month', $m)->sum('total_amount');
             $collected = (float) Payment::where('type', 'rent')
                 ->whereBetween('payment_date', [$mStart, $mEnd])
-                ->when($buildingId, fn ($q) => $q->whereHas('tenant', fn ($t) => $t->where('building_id', $buildingId)))
+                ->when($buildingId, fn($q) => $q->whereHas('tenant', fn($t) => $t->where('building_id', $buildingId)))
                 ->sum('amount');
             $collectionRateMonth = $rent > 0 ? round(($collected / $rent) * 100, 1) : 100;
             $monthlyTrend[] = [
-                'month' => $month,
-                'label' => $date->format('M Y'),
+                'month' => $m,
+                'label' => $d->format('M Y'),
                 'rent' => round($rent, 2),
                 'collected' => round($collected, 2),
                 'collection_rate' => $collectionRateMonth,
@@ -104,37 +143,56 @@ class DashboardController extends Controller
         }
 
         $paymentMethodsQuery = Payment::query()
-            ->when($buildingId, fn ($q) => $q->whereHas('tenant', fn ($t) => $t->where('building_id', $buildingId)))
+            ->when($buildingId, fn($q) => $q->whereHas('tenant', fn($t) => $t->where('building_id', $buildingId)))
+            ->whereBetween('payment_date', [$monthStart, $monthEnd]) // Filter by month
             ->selectRaw('payment_method, SUM(amount) as total, COUNT(*) as count')
             ->groupBy('payment_method');
-        $payment_methods_breakdown = $paymentMethodsQuery->get()->map(fn ($r) => [
+        $payment_methods_breakdown = $paymentMethodsQuery->get()->map(fn($r) => [
             'method' => $r->payment_method,
             'total' => round((float) $r->total, 2),
             'count' => (int) $r->count,
         ])->values()->all();
 
         $paymentTypesQuery = Payment::query()
-            ->when($buildingId, fn ($q) => $q->whereHas('tenant', fn ($t) => $t->where('building_id', $buildingId)))
+            ->when($buildingId, fn($q) => $q->whereHas('tenant', fn($t) => $t->where('building_id', $buildingId)))
+            ->whereBetween('payment_date', [$monthStart, $monthEnd]) // Filter by month
             ->selectRaw('type, SUM(amount) as total, COUNT(*) as count')
             ->groupBy('type');
-        $payment_types_breakdown = $paymentTypesQuery->get()->map(fn ($r) => [
+        $payment_types_breakdown = $paymentTypesQuery->get()->map(fn($r) => [
             'type' => $r->type,
             'total' => round((float) $r->total, 2),
             'count' => (int) $r->count,
         ])->values()->all();
 
         $buildings_summary = [];
-        if (! $buildingId) {
+        if (!$buildingId) {
             foreach (Building::orderBy('name')->get() as $b) {
                 $bUnits = Unit::where('building_id', $b->id);
-                $bRented = (clone $bUnits)->where('status', 'rented')->count();
                 $bTotalUnits = $bUnits->count();
+
+                // Historical rented count
+                if ($isCurrentMonth) {
+                    $bRented = (clone $bUnits)->where('status', 'rented')->count();
+                } else {
+                    $bRented = Tenant::where('building_id', $b->id)
+                        ->where('agreement_start', '<=', $monthEnd)
+                        ->where(function ($q) use ($monthStart) {
+                            $q->whereNull('agreement_end')
+                                ->orWhere('agreement_end', '>=', $monthStart);
+                        })
+                        ->whereIn('status', ['active', 'notice'])
+                        ->distinct('unit_id')
+                        ->count('unit_id');
+                }
+
                 $bRentThisMonth = (float) Invoice::where('building_id', $b->id)->where('month', $currentMonth)->sum('total_amount');
                 $bCollected = (float) Payment::where('type', 'rent')->whereBetween('payment_date', [$monthStart, $monthEnd])
-                    ->whereHas('tenant', fn ($t) => $t->where('building_id', $b->id))->sum('amount');
+                    ->whereHas('tenant', fn($t) => $t->where('building_id', $b->id))->sum('amount');
+
                 $bInvoices = Invoice::where('building_id', $b->id)->get();
-                $bOutstanding = (float) $bInvoices->sum(fn ($inv) => $invoiceService->getInvoiceDue($inv));
-                $bAdvanceDue = (float) Tenant::where('building_id', $b->id)->where('status', 'active')->get()->sum(fn ($t) => $invoiceService->getAdvanceDueForTenant($t));
+                $bOutstanding = (float) $bInvoices->sum(fn($inv) => $invoiceService->getInvoiceDue($inv));
+                $bAdvanceDue = (float) Tenant::where('building_id', $b->id)->where('status', 'active')->get()->sum(fn($t) => $invoiceService->getAdvanceDueForTenant($t));
+
                 $buildings_summary[] = [
                     'id' => $b->id,
                     'name' => $b->name,
@@ -150,7 +208,7 @@ class DashboardController extends Controller
         }
 
         $invoiceStatusCounts = ['paid' => 0, 'partial' => 0, 'unpaid' => 0];
-        $invoicesCurrentMonth = Invoice::when($buildingId, fn ($q) => $q->where('building_id', $buildingId))->where('month', $currentMonth)->get();
+        $invoicesCurrentMonth = Invoice::when($buildingId, fn($q) => $q->where('building_id', $buildingId))->where('month', $currentMonth)->get();
         foreach ($invoicesCurrentMonth as $inv) {
             $status = $invoiceService->getInvoiceStatus($inv);
             $invoiceStatusCounts[$status] = ($invoiceStatusCounts[$status] ?? 0) + 1;
@@ -158,22 +216,25 @@ class DashboardController extends Controller
         $invoice_status_breakdown = $invoiceStatusCounts;
 
         $payments_by_month = [];
+        // Payments by month chart - anchor to selected date
         for ($i = 11; $i >= 0; $i--) {
-            $date = now()->subMonths($i);
-            $mStart = $date->copy()->startOfMonth()->toDateString();
-            $mEnd = $date->copy()->endOfMonth()->toDateString();
+            $d = $date->copy()->subMonths($i);
+            $m = $d->format('Y-m');
+            $mStart = $d->copy()->startOfMonth()->toDateString();
+            $mEnd = $d->copy()->endOfMonth()->toDateString();
+
             $rentAmt = (float) Payment::where('type', 'rent')->whereBetween('payment_date', [$mStart, $mEnd])
-                ->when($buildingId, fn ($q) => $q->whereHas('tenant', fn ($t) => $t->where('building_id', $buildingId)))
+                ->when($buildingId, fn($q) => $q->whereHas('tenant', fn($t) => $t->where('building_id', $buildingId)))
                 ->sum('amount');
             $advanceAmt = (float) Payment::where('type', 'advance')->whereBetween('payment_date', [$mStart, $mEnd])
-                ->when($buildingId, fn ($q) => $q->whereHas('tenant', fn ($t) => $t->where('building_id', $buildingId)))
+                ->when($buildingId, fn($q) => $q->whereHas('tenant', fn($t) => $t->where('building_id', $buildingId)))
                 ->sum('amount');
             $otherAmt = (float) Payment::where('type', 'other')->whereBetween('payment_date', [$mStart, $mEnd])
-                ->when($buildingId, fn ($q) => $q->whereHas('tenant', fn ($t) => $t->where('building_id', $buildingId)))
+                ->when($buildingId, fn($q) => $q->whereHas('tenant', fn($t) => $t->where('building_id', $buildingId)))
                 ->sum('amount');
             $payments_by_month[] = [
-                'month' => $date->format('Y-m'),
-                'label' => $date->format('M Y'),
+                'month' => $m,
+                'label' => $d->format('M Y'),
                 'rent' => round($rentAmt, 2),
                 'advance' => round($advanceAmt, 2),
                 'other' => round($otherAmt, 2),

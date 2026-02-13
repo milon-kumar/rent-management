@@ -65,9 +65,6 @@ export function BuildingList() {
                 <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                     {buildings.data?.map((b) => (
                         <div key={b.id} className="rms-card rounded-sm border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/50 overflow-hidden shadow-sm">
-                            <div className="aspect-video bg-slate-100 dark:bg-slate-700 flex items-center justify-center">
-                                {b.image ? <img src={'/storage/' + b.image} alt="" className="w-full h-full object-cover" /> : <MapPin className="h-12 w-12 text-slate-400" />}
-                            </div>
                             <div className="p-4">
                                 <div className="flex items-start justify-between gap-2">
                                     <h2 className="font-semibold text-slate-900 dark:text-white">{b.name}</h2>

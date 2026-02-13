@@ -14,43 +14,67 @@ class InvoiceController extends Controller
 {
     public function __construct(
         protected InvoiceService $invoiceService
-    ) {}
+    ) {
+    }
 
     public function index(Request $request): JsonResponse
     {
-        $query = Invoice::query()->with(['tenant:id,name', 'unit:id,name', 'building:id,name']);
-        if ($request->filled('month')) {
-            $query->where('month', $request->month);
-        }
+        $query = Tenant::query()->has('invoices')->with(['building:id,name', 'unit:id,name']);
+
         if ($request->filled('building_id')) {
             $query->where('building_id', $request->building_id);
         }
-        if ($request->filled('unit_id')) {
-            $query->where('unit_id', $request->unit_id);
-        }
         if ($request->filled('tenant_id')) {
-            $query->where('tenant_id', $request->tenant_id);
+            $query->where('id', $request->tenant_id);
         }
         if ($request->filled('search')) {
             $term = '%' . $request->search . '%';
-            $query->whereHas('tenant', function ($q) use ($term) {
+            $query->where(function ($q) use ($term) {
                 $q->where('name', 'like', $term)->orWhere('phone1', 'like', $term);
             });
         }
+
+        $tenants = $query->orderBy('name')->paginate($request->get('per_page', 15));
+
+        $tenants->getCollection()->transform(function (Tenant $t) use ($request) {
+            // Background sync just in case
+            $this->invoiceService->syncInvoices($t);
+
+            $summary = $this->invoiceService->getTenantFinancialSummary($t);
+            $t->financial_summary = $summary;
+
+            // For the list view matching user request
+            // Total Monthly Invoices
+            $t->total_invoiced = (float) $t->invoices()->sum('total_amount');
+
+            // Total Paid (Rent + Advance)
+            $t->total_paid = (float) $t->payments()->sum('amount');
+
+            // Total Due (Monthly + Advance)
+            $t->due = $summary['total_due'];
+
+            // Status based on total due
+            if ($t->due <= 0) {
+                $t->status = 'paid';
+            } elseif ($t->total_paid > 0) {
+                $t->status = 'partial';
+            } else {
+                $t->status = 'unpaid';
+            }
+
+            return $t;
+        });
+
+        // If status filter is applied, we filter the collection
         if ($request->filled('status')) {
             $status = $request->status;
-            $query->whereIn('id', Invoice::all()->filter(function (Invoice $inv) use ($status) {
-                return $this->invoiceService->getInvoiceStatus($inv) === $status;
-            })->pluck('id'));
+            $filtered = $tenants->getCollection()->filter(function ($t) use ($status) {
+                return $t->status === $status;
+            });
+            $tenants->setCollection($filtered);
         }
-        $invoices = $query->orderByDesc('month')->paginate($request->get('per_page', 15));
-        $invoices->getCollection()->transform(function (Invoice $inv) {
-            $inv->due = $this->invoiceService->getInvoiceDue($inv);
-            $inv->status = $this->invoiceService->getInvoiceStatus($inv);
-            $inv->paid = (float) $inv->payments()->where('type', 'rent')->sum('amount');
-            return $inv;
-        });
-        return response()->json($invoices);
+
+        return response()->json($tenants);
     }
 
     public function store(Request $request): JsonResponse
@@ -83,10 +107,10 @@ class InvoiceController extends Controller
             'tenant_ids.*' => 'exists:tenants,id',
         ]);
         $tenants = Tenant::where('status', 'active');
-        if (! empty($data['building_id'])) {
+        if (!empty($data['building_id'])) {
             $tenants->where('building_id', $data['building_id']);
         }
-        if (! empty($data['tenant_ids'])) {
+        if (!empty($data['tenant_ids'])) {
             $tenants->whereIn('id', $data['tenant_ids']);
         }
         $tenants = $tenants->with('unit')->get();
@@ -153,5 +177,34 @@ class InvoiceController extends Controller
     public function payments(Invoice $invoice): JsonResponse
     {
         return response()->json($invoice->payments()->orderByDesc('payment_date')->get());
+    }
+
+    public function tenantPdf(Tenant $tenant)
+    {
+        $tenant->load(['building', 'unit']);
+        $invoices = $tenant->invoices()->orderByDesc('month')->get();
+
+        $invoices->transform(function ($inv) {
+            $inv->paid = (float) $inv->payments()->where('type', 'rent')->sum('amount');
+            $inv->due = max(0, (float) $inv->total_amount - $inv->paid);
+            return $inv;
+        });
+
+        $total_invoiced = $invoices->sum('total_amount');
+        $total_paid = $invoices->sum('paid');
+        $total_due = max(0, $total_invoiced - $total_paid);
+
+        $status = $total_due <= 0 ? 'paid' : ($total_paid > 0 ? 'partial' : 'unpaid');
+
+        $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('pdf.invoice', [
+            'tenant' => $tenant,
+            'invoices' => $invoices,
+            'total_invoiced' => $total_invoiced,
+            'total_paid' => $total_paid,
+            'total_due' => $total_due,
+            'status' => $status,
+        ]);
+
+        return $pdf->stream("Invoice_{$tenant->name}.pdf");
     }
 }

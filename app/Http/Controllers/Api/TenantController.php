@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\Payment;
 use App\Models\Tenant;
 use App\Services\InvoiceService;
 use Illuminate\Http\JsonResponse;
@@ -14,7 +15,8 @@ class TenantController extends Controller
 {
     public function __construct(
         protected InvoiceService $invoiceService
-    ) {}
+    ) {
+    }
 
     public function index(Request $request): JsonResponse
     {
@@ -42,8 +44,10 @@ class TenantController extends Controller
         }
         $tenants = $query->orderBy('name')->paginate($request->get('per_page', 15));
         $tenants->getCollection()->transform(function (Tenant $t) {
+            $this->invoiceService->syncInvoices($t);
+            $t->advance_paid = $this->invoiceService->getAdvancePaidForTenant($t);
             $t->advance_due = $this->invoiceService->getAdvanceDueForTenant($t);
-            $t->total_outstanding = $this->invoiceService->getTotalOutstandingForTenant($t);
+            $t->financial_summary = $this->invoiceService->getTenantFinancialSummary($t);
             return $t;
         });
         return response()->json($tenants);
@@ -72,8 +76,20 @@ class TenantController extends Controller
         ]);
         $data['agreement_accepted_at'] = now();
         $tenant = DB::transaction(function () use ($data, $request) {
+            $unit = \App\Models\Unit::findOrFail($data['unit_id']);
+            if ($unit->status !== 'available') {
+                throw new \RuntimeException("This unit is already {$unit->status}.");
+            }
+
             $request->validate(['nid_image' => 'required|image|max:5120']);
             $tenant = Tenant::create($data);
+
+            // Update unit status
+            $unit->update(['status' => 'rented']);
+
+            // Create initial invoice
+            $this->invoiceService->createInitialInvoice($tenant);
+
             $nidPath = $request->file('nid_image')->store('tenants/' . $tenant->id, 'public');
             $tenant->update(['nid_image' => $nidPath]);
             if ($request->hasFile('photos')) {
@@ -89,17 +105,38 @@ class TenantController extends Controller
 
     public function show(Tenant $tenant): JsonResponse
     {
-        $tenant->load(['building', 'unit', 'photos', 'invoices', 'payments']);
+        $this->invoiceService->syncInvoices($tenant);
+        $tenant->load(['building', 'unit', 'photos', 'invoices' => fn($q) => $q->orderByDesc('month'), 'payments']);
+        $tenant->advance_paid = $this->invoiceService->getAdvancePaidForTenant($tenant);
         $tenant->advance_due = $this->invoiceService->getAdvanceDueForTenant($tenant);
-        $tenant->advance_paid = (float) $tenant->payments()->where('type', 'advance')->sum('amount');
-        $tenant->total_outstanding = $this->invoiceService->getTotalOutstandingForTenant($tenant);
-        // Add paid, due, status to each invoice so the UI can show "how much per month" clearly
+        $tenant->financial_summary = $this->invoiceService->getTenantFinancialSummary($tenant);
+
+        // Enhance invoices with status and payment math
         $tenant->invoices->transform(function ($inv) {
             $inv->paid = (float) $inv->payments()->where('type', 'rent')->sum('amount');
             $inv->due = $this->invoiceService->getInvoiceDue($inv);
             $inv->status = $this->invoiceService->getInvoiceStatus($inv);
             return $inv;
         });
+
+        // Enhance payments with math context
+        $tenant->load(['payments' => fn($q) => $q->with('invoice')->orderByDesc('payment_date')]);
+        $tenant->payments->transform(function ($p) use ($tenant) {
+            if ($p->type === 'rent' && $p->invoice) {
+                // Calculation: Sum of payments for THIS invoice BEFORE this payment
+                $prevPayments = Payment::where('invoice_id', $p->invoice_id)
+                    ->where('id', '<', $p->id)
+                    ->sum('amount');
+                $p->math = [
+                    'total' => (float) $p->invoice->total_amount,
+                    'paid_before' => (float) $prevPayments,
+                    'this_payment' => (float) $p->amount,
+                    'remaining' => max(0, (float) $p->invoice->total_amount - $prevPayments - $p->amount)
+                ];
+            }
+            return $p;
+        });
+
         return response()->json($tenant);
     }
 
@@ -141,13 +178,20 @@ class TenantController extends Controller
 
     public function destroy(Tenant $tenant): JsonResponse
     {
-        foreach ($tenant->photos as $photo) {
-            Storage::disk('public')->delete($photo->path);
-        }
-        if ($tenant->nid_image) {
-            Storage::disk('public')->delete($tenant->nid_image);
-        }
-        $tenant->delete();
+        DB::transaction(function () use ($tenant) {
+            $unit = $tenant->unit;
+            if ($unit) {
+                $unit->update(['status' => 'available']);
+            }
+
+            foreach ($tenant->photos as $photo) {
+                Storage::disk('public')->delete($photo->path);
+            }
+            if ($tenant->nid_image) {
+                Storage::disk('public')->delete($tenant->nid_image);
+            }
+            $tenant->delete();
+        });
         return response()->json(null, 204);
     }
 

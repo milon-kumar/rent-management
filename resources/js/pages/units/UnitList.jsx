@@ -12,7 +12,7 @@ export function UnitList() {
     const [statusFilter, setStatusFilter] = useState('');
     const [deleteId, setDeleteId] = useState(null);
 
-    useEffect(() => { api.get('/buildings?per_page=100').then(({ data }) => setBuildings(data.data || [])).catch(() => {}); }, []);
+    useEffect(() => { api.get('/buildings?per_page=100').then(({ data }) => setBuildings(data.data || [])).catch(() => { }); }, []);
     const fetchUnits = () => {
         const params = new URLSearchParams();
         if (search) params.set('search', search);
@@ -45,7 +45,7 @@ export function UnitList() {
                     <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="rounded-sm border border-slate-300 px-3 py-2 w-full sm:w-36">
                         <option value="">All status</option>
                         <option value="available">Available</option>
-                        <option value="rented">Rented</option>
+                        <option value="rented">Booked</option>
                         <option value="maintenance">Maintenance</option>
                         <option value="reserved">Reserved</option>
                     </select>
@@ -74,10 +74,9 @@ export function UnitList() {
                                         <td className="px-4 py-3 text-sm font-medium text-slate-900">{u.name}</td>
                                         <td className="px-4 py-3 text-sm text-slate-600">৳{Number(u.rent_amount).toLocaleString()}</td>
                                         <td className="px-4 py-3">
-                                            <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${
-                                                u.status === 'available' ? 'bg-emerald-100 text-emerald-800' :
-                                                u.status === 'rented' ? 'bg-indigo-100 text-indigo-800' : 'bg-slate-100 text-slate-800'
-                                            }`}>{u.status}</span>
+                                            <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${u.status === 'available' ? 'bg-emerald-100 text-emerald-800' :
+                                                    u.status === 'rented' ? 'bg-indigo-100 text-indigo-800' : 'bg-slate-100 text-slate-800'
+                                                }`}>{u.status === 'rented' ? 'Booked' : u.status}</span>
                                         </td>
                                         <td className="px-4 py-3 text-right">
                                             <Link to={'/units/' + u.id + '/edit'} className="text-indigo-600 hover:text-indigo-800 text-sm font-medium mr-3">Edit</Link>

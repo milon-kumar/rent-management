@@ -9,7 +9,6 @@ export function BuildingEdit() {
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState('');
     const [form, setForm] = useState({ name: '', type: 'building', address: '', location: '', description: '', status: 'active' });
-    const [imageFile, setImageFile] = useState(null);
 
     useEffect(() => {
         api.get('/buildings/' + id).then(({ data }) => {
@@ -28,10 +27,7 @@ export function BuildingEdit() {
         setError('');
         setSaving(true);
         try {
-            const data = new FormData();
-            Object.entries(form).forEach(([k, v]) => data.append(k, v));
-            if (imageFile) data.append('image', imageFile);
-            await api.put('/buildings/' + id, data);
+            await api.put('/buildings/' + id, form);
             navigate('/buildings');
         } catch (err) {
             setError(err.response?.data?.message || 'Failed to save.');
@@ -70,10 +66,6 @@ export function BuildingEdit() {
                 <div>
                     <label className="block text-sm font-medium text-slate-700 mb-1">Location</label>
                     <input name="location" value={form.location} onChange={handleChange} className="w-full rounded-sm border border-slate-300 px-3 py-2" />
-                </div>
-                <div>
-                    <label className="block text-sm font-medium text-slate-700 mb-1">Image</label>
-                    <input type="file" accept="image/*" onChange={(e) => setImageFile(e.target.files?.[0] || null)} className="w-full rounded-sm border border-slate-300 px-3 py-2" />
                 </div>
                 <div>
                     <label className="block text-sm font-medium text-slate-700 mb-1">Description</label>

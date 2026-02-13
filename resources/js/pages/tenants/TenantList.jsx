@@ -13,7 +13,7 @@ export function TenantList() {
     const [relationFilter, setRelationFilter] = useState('');
     const [deleteId, setDeleteId] = useState(null);
 
-    useEffect(() => { api.get('/buildings?per_page=100').then(({ data }) => setBuildings(data.data || [])).catch(() => {}); }, []);
+    useEffect(() => { api.get('/buildings?per_page=100').then(({ data }) => setBuildings(data.data || [])).catch(() => { }); }, []);
     const fetchTenants = () => {
         const params = new URLSearchParams();
         if (search) params.set('search', search);
@@ -77,7 +77,8 @@ export function TenantList() {
                                     <th className="px-4 py-3 text-left text-xs font-medium text-slate-500 uppercase">Name</th>
                                     <th className="px-4 py-3 text-left text-xs font-medium text-slate-500 uppercase">Building / Unit</th>
                                     <th className="px-4 py-3 text-left text-xs font-medium text-slate-500 uppercase">Status</th>
-                                    <th className="px-4 py-3 text-left text-xs font-medium text-slate-500 uppercase">Outstanding</th>
+                                    <th className="px-4 py-3 text-left text-xs font-medium text-slate-500 uppercase">Advance</th>
+                                    <th className="px-4 py-3 text-left text-xs font-medium text-slate-500 uppercase">Amount</th>
                                     <th className="px-4 py-3 text-right text-xs font-medium text-slate-500 uppercase">Actions</th>
                                 </tr>
                             </thead>
@@ -89,7 +90,21 @@ export function TenantList() {
                                         <td className="px-4 py-3">
                                             <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${t.status === 'active' ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-800'}`}>{t.status}</span>
                                         </td>
-                                        <td className="px-4 py-3 text-sm font-medium text-red-600">৳{Number(t.total_outstanding ?? 0).toLocaleString()}</td>
+                                        <td className="px-4 py-3 text-xs leading-relaxed">
+                                            <div className="text-slate-500">Advance = ৳{Number(t.advance_required).toLocaleString()}</div>
+                                            <div className="text-emerald-600 font-medium">Paid = ৳{Number(t.advance_paid || 0).toLocaleString()}</div>
+                                            {t.advance_due > 0 && <div className="text-red-500 font-medium">Due = ৳{Number(t.advance_due).toLocaleString()}</div>}
+                                        </td>
+                                        <td className="px-4 py-3 text-xs leading-relaxed">
+                                            <div className="text-slate-500">Total = ৳{Number(t.financial_summary?.current_month?.total || 0).toLocaleString()}</div>
+                                            <div className="text-emerald-600 font-medium">Paid = ৳{Number(t.financial_summary?.current_month?.paid || 0).toLocaleString()}</div>
+                                            <div className="text-red-600 font-medium">Due = ৳{Number(t.financial_summary?.current_month?.due || 0).toLocaleString()}</div>
+                                            {t.financial_summary?.previous_due > 0 && (
+                                                <div className="mt-1 pt-1 border-t border-slate-100 text-red-700 font-bold">
+                                                    Prev. Due = ৳{Number(t.financial_summary.previous_due).toLocaleString()}
+                                                </div>
+                                            )}
+                                        </td>
                                         <td className="px-4 py-3 text-right">
                                             <Link to={'/tenants/' + t.id} className="text-indigo-600 hover:text-indigo-800 text-sm font-medium mr-3">View</Link>
                                             <Link to={'/tenants/' + t.id} className="text-emerald-600 hover:text-emerald-800 text-sm font-medium mr-3">Collect</Link>

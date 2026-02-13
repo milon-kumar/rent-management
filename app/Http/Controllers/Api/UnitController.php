@@ -63,6 +63,12 @@ class UnitController extends Controller
             'other_default' => 'nullable|numeric|min:0',
             'status' => 'sometimes|in:available,rented,maintenance,reserved',
         ]);
+        if (isset($data['status']) && $data['status'] === 'available') {
+            $hasActiveTenant = $unit->tenants()->whereIn('status', ['active', 'notice'])->exists();
+            if ($hasActiveTenant) {
+                return response()->json(['message' => 'Cannot set unit to available while it has an active tenant.'], 422);
+            }
+        }
         $unit->update($data);
         return response()->json($unit->fresh()->load('building:id,name'));
     }

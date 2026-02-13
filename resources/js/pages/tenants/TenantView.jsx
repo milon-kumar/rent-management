@@ -9,6 +9,12 @@ export function TenantView() {
     const [tenant, setTenant] = useState(null);
     const [loading, setLoading] = useState(true);
     const [paymentModalOpen, setPaymentModalOpen] = useState(false);
+    const [agreementModalOpen, setAgreementModalOpen] = useState(false);
+    const [agreementTemplate, setAgreementTemplate] = useState('');
+
+    useEffect(() => {
+        api.get('/settings').then(({ data }) => setAgreementTemplate(data.agreement_template || ''));
+    }, []);
 
     const fetchTenant = () => {
         api.get('/tenants/' + id).then(({ data }) => { setTenant(data); setLoading(false); }).catch(() => setLoading(false));
@@ -28,6 +34,7 @@ export function TenantView() {
             <div className="flex flex-wrap items-center justify-between gap-4">
                 <h1 className="text-2xl font-bold text-slate-900">{tenant.name}</h1>
                 <div className="flex gap-2">
+                    <button type="button" onClick={() => setAgreementModalOpen(true)} className="rounded-sm border border-indigo-600 px-4 py-2 text-sm font-medium text-indigo-600 hover:bg-indigo-50">View Agreement</button>
                     <button type="button" onClick={() => setPaymentModalOpen(true)} className="rounded-sm bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-700">Add payment</button>
                     <Link to={'/tenants/' + id + '/edit'} className="rounded-sm bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700">Edit</Link>
                 </div>
@@ -51,13 +58,44 @@ export function TenantView() {
                     {tenant.nid_image && <p className="mt-3 text-sm"><a href={'/storage/' + tenant.nid_image} target="_blank" rel="noopener noreferrer" className="text-indigo-600">View NID image</a></p>}
                 </div>
                 <div className="bg-white rounded-sm border border-slate-200 p-6">
-                    <h2 className="font-semibold text-slate-900 mb-3">Financial</h2>
+                    <h2 className="font-semibold text-slate-900 mb-3 uppercase text-xs tracking-wider">Financial Summary</h2>
                     <dl className="space-y-2 text-sm">
-                        <div><dt className="text-slate-500">Advance required</dt><dd>৳{Number(tenant.advance_required).toLocaleString()}</dd></div>
-                        <div><dt className="text-slate-500">Advance paid</dt><dd className="text-emerald-600">৳{Number(tenant.advance_paid ?? 0).toLocaleString()}</dd></div>
-                        <div><dt className="text-slate-500">Advance due</dt><dd className="text-amber-600 font-medium">৳{Number(tenant.advance_due ?? 0).toLocaleString()}</dd></div>
-                        <div><dt className="text-slate-500">Total outstanding</dt><dd className="text-red-600 font-medium">৳{Number(tenant.total_outstanding ?? 0).toLocaleString()}</dd></div>
+                        <div className="flex justify-between"><dt className="text-slate-500">Advance Required</dt><dd className="font-medium text-slate-900">৳{Number(tenant.advance_required).toLocaleString()}</dd></div>
+                        <div className="flex justify-between"><dt className="text-slate-500">Advance Paid</dt><dd className="text-emerald-600 font-medium">৳{Number(tenant.advance_paid ?? 0).toLocaleString()}</dd></div>
+                        <div className="flex justify-between border-b border-slate-100 pb-2"><dt className="text-slate-500">Advance Due</dt><dd className="text-amber-600 font-bold">৳{Number(tenant.advance_due ?? 0).toLocaleString()}</dd></div>
+
+                        <div className="pt-2 font-semibold text-slate-900 uppercase text-[10px] tracking-widest text-center">Dues Breakdown</div>
+                        {tenant.financial_summary?.due_breakdown?.map(item => (
+                            <div key={item.month} className="flex justify-between">
+                                <dt className="text-slate-500">Due - {formatMonth(item.month)}</dt>
+                                <dd className="text-red-500 font-medium">৳{Number(item.due).toLocaleString()}</dd>
+                            </div>
+                        ))}
+                        <div className="flex justify-between pt-2 border-t border-slate-200 font-bold text-lg">
+                            <dt className="text-slate-900">Total Due</dt>
+                            <dd className="text-red-700">৳{Number(tenant.financial_summary?.total_due || 0).toLocaleString()}</dd>
+                        </div>
                     </dl>
+                </div>
+                <div className="bg-white rounded-sm border border-slate-200 p-6">
+                    <h2 className="font-semibold text-slate-900 mb-3 uppercase text-xs tracking-wider">Current Month Bill Details</h2>
+                    {tenant.invoices && tenant.invoices[0] ? (
+                        <dl className="space-y-1.5 text-sm">
+                            <div className="flex justify-between"><span>Rent</span><span className="font-medium text-slate-700">৳{Number(tenant.invoices[0].rent_amount).toLocaleString()}</span></div>
+                            <div className="flex justify-between"><span>Gas</span><span className="font-medium text-slate-700">৳{Number(tenant.invoices[0].gas).toLocaleString()}</span></div>
+                            <div className="flex justify-between"><span>Water</span><span className="font-medium text-slate-700">৳{Number(tenant.invoices[0].water).toLocaleString()}</span></div>
+                            {tenant.invoices[0].electricity > 0 && <div className="flex justify-between"><span>Electricity</span><span className="font-medium text-slate-700">৳{Number(tenant.invoices[0].electricity).toLocaleString()}</span></div>}
+                            <div className="flex justify-between"><span>Internet</span><span className="font-medium text-slate-700">৳{Number(tenant.invoices[0].internet).toLocaleString()}</span></div>
+                            {tenant.invoices[0].other > 0 && <div className="flex justify-between"><span>Other</span><span className="font-medium text-slate-700">৳{Number(tenant.invoices[0].other).toLocaleString()}</span></div>}
+                            <div className="flex justify-between font-bold pt-2 border-t border-slate-200 text-base text-slate-900">
+                                <span>Total Bill</span>
+                                <span>৳{Number(tenant.invoices[0].total_amount).toLocaleString()}</span>
+                            </div>
+                            <div className="text-[10px] text-slate-400 mt-1 uppercase">Bill Month: {formatMonth(tenant.invoices[0].month)}</div>
+                        </dl>
+                    ) : (
+                        <p className="text-slate-400 text-center py-4">No active bill found.</p>
+                    )}
                 </div>
             </div>
             <div className="bg-slate-50 rounded-sm border border-slate-200 p-4">
@@ -106,21 +144,102 @@ export function TenantView() {
                 ) : <p className="p-4 text-slate-500 text-sm">No invoices.</p>}
             </div>
             <div className="bg-white rounded-sm border border-slate-200 overflow-hidden">
-                <h2 className="font-semibold text-slate-900 p-4 border-b border-slate-200">Payment history</h2>
+                <h2 className="font-semibold text-slate-900 p-4 border-b border-slate-200">Payment history &amp; Math</h2>
                 {tenant.payments?.length ? (
-                    <div className="overflow-x-auto">
-                        <table className="min-w-full divide-y divide-slate-200">
-                            <thead className="bg-slate-50"><tr><th className="px-4 py-2 text-left text-xs font-medium text-slate-500">Date</th><th className="px-4 py-2 text-left text-xs font-medium text-slate-500">Type</th><th className="px-4 py-2 text-left text-xs font-medium text-slate-500">Amount</th><th className="px-4 py-2 text-left text-xs font-medium text-slate-500">Method</th></tr></thead>
-                            <tbody className="divide-y divide-slate-200">
-                                {tenant.payments.map((p) => (
-                                    <tr key={p.id}><td className="px-4 py-2 text-sm">{formatDate(p.payment_date)}</td><td className="px-4 py-2 text-sm capitalize">{p.type}</td><td className="px-4 py-2 text-sm font-medium">৳{Number(p.amount).toLocaleString()}</td><td className="px-4 py-2 text-sm">{p.payment_method}</td></tr>
-                                ))}
-                            </tbody>
-                        </table>
+                    <div className="divide-y divide-slate-100">
+                        {tenant.payments.map((p) => (
+                            <div key={p.id} className="p-4 hover:bg-slate-50 flex justify-between items-start gap-4">
+                                <div>
+                                    <div className="text-[11px] font-bold text-slate-400 uppercase tracking-tighter">{formatDate(p.payment_date)}</div>
+                                    <div className="text-sm font-semibold text-indigo-600">{p.invoice ? formatMonth(p.invoice.month) : (p.type === 'advance' ? 'Advance Installment' : 'Other Payment')}</div>
+                                    {p.math && (
+                                        <div className="text-xs text-slate-500 flex items-center gap-1 mt-0.5">
+                                            <span>৳{Number(p.math.total - p.math.paid_before).toLocaleString()}</span>
+                                            <span>−</span>
+                                            <span className="text-emerald-600">৳{Number(p.math.this_payment).toLocaleString()}</span>
+                                        </div>
+                                    )}
+                                </div>
+                                <div className="text-right">
+                                    <div className="text-base font-bold text-slate-900">৳{Number(p.amount).toLocaleString()}</div>
+                                    {p.math && <div className="text-[10px] text-red-500 font-medium">Remaining: ৳{Number(p.math.remaining).toLocaleString()}</div>}
+                                    <div className="text-[10px] text-slate-400 capitalize">{p.payment_method} • {p.type}</div>
+                                </div>
+                            </div>
+                        ))}
                     </div>
-                ) : <p className="p-4 text-slate-500 text-sm">No payments.</p>}
+                ) : <p className="p-4 text-slate-500 text-sm">No payments recorded.</p>}
             </div>
             <PaymentModal open={paymentModalOpen} tenantId={tenant.id} onSuccess={fetchTenant} onClose={() => setPaymentModalOpen(false)} />
+
+            {/* Agreement Modal */}
+            {agreementModalOpen && (
+                <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-md flex items-center justify-center p-4">
+                    <div className="bg-white rounded-md w-full max-w-5xl max-h-[92vh] flex flex-col shadow-2xl border border-slate-200">
+                        <div className="px-6 py-4 border-b border-slate-200 flex justify-between items-center bg-slate-50">
+                            <div className="flex items-center gap-3">
+                                <div className="w-8 h-8 rounded-full bg-indigo-600 flex items-center justify-center text-white font-bold">A</div>
+                                <div>
+                                    <h2 className="font-bold text-slate-800 text-sm uppercase tracking-wider">Lease Agreement</h2>
+                                    <p className="text-[10px] text-slate-500 font-medium">Digital Document Preview</p>
+                                </div>
+                            </div>
+                            <button onClick={() => setAgreementModalOpen(false)} className="text-slate-400 hover:text-slate-600 transition-colors">
+                                <span className="text-2xl leading-none">&times;</span>
+                            </button>
+                        </div>
+
+                        <div className="flex-1 overflow-y-auto bg-slate-100 p-8 flex justify-center">
+                            <div className="bg-white shadow-lg w-full max-w-[800px] p-16 min-h-[1000px] print:p-0 print:shadow-none print:w-full">
+                                <style dangerouslySetInnerHTML={{
+                                    __html: `
+                                    @media print {
+                                        body * { visibility: hidden; }
+                                        .agreement-printable, .agreement-printable * { visibility: visible; }
+                                        .agreement-printable { position: absolute; left: 0; top: 0; width: 100%; margin: 0; padding: 0 !important; }
+                                    }
+                                `}} />
+                                <div
+                                    className="agreement-printable prose prose-slate max-w-none prose-p:text-slate-700 prose-p:leading-relaxed prose-h1:text-slate-900 prose-h3:text-slate-800 prose-h3:mt-8 prose-h3:mb-4"
+                                    dangerouslySetInnerHTML={{
+                                        __html: (() => {
+                                            const mockData = {
+                                                '{{DATE}}': new Date(tenant.created_at).toLocaleDateString(),
+                                                '{{OWNER_NAME}}': 'Mr. Hashim Ahmed', // Default owner name
+                                                '{{BUILDING_NAME}}': tenant.building?.name || '—',
+                                                '{{BUILDING_ADDRESS}}': tenant.building?.address || '—',
+                                                '{{TENANT_NAME}}': tenant.name,
+                                                '{{UNIT_NAME}}': tenant.unit?.name || '—',
+                                                '{{START_DATE}}': formatDate(tenant.rent_start_date),
+                                                '{{RENT_AMOUNT}}': Number(tenant.unit?.rent_amount || 0).toLocaleString(),
+                                                '{{ADVANCE_AMOUNT}}': Number(tenant.advance_required || 0).toLocaleString()
+                                            };
+                                            let content = agreementTemplate;
+                                            Object.keys(mockData).forEach(key => {
+                                                content = content.replaceAll(key, mockData[key]);
+                                            });
+                                            return content;
+                                        })()
+                                    }}
+                                />
+                            </div>
+                        </div>
+
+                        <div className="px-6 py-4 border-t border-slate-200 flex justify-between items-center bg-slate-50">
+                            <span className="text-[10px] text-slate-400 font-bold uppercase tracking-widest">Signed Document &copy; 2026 Rent Manage Pro</span>
+                            <div className="flex gap-3">
+                                <button onClick={() => window.print()} className="flex items-center gap-2 px-5 py-2 text-sm font-bold text-slate-700 border border-slate-300 rounded-sm bg-white hover:border-slate-400 transition-colors shadow-sm">
+                                    <svg viewBox="0 0 24 24" className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2"><path d="M6 9V2h12v7M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2m-12 0v5h8v-5m-8 0h8" /></svg>
+                                    Print Document
+                                </button>
+                                <button onClick={() => setAgreementModalOpen(false)} className="px-6 py-2 text-sm font-bold text-white bg-slate-800 rounded-sm hover:bg-slate-900 transition-colors shadow-md">
+                                    Close Preview
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            )}
         </div>
     );
 }

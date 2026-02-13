@@ -46,7 +46,7 @@ export function TenantForm() {
     }, []);
     useEffect(() => {
         if (form.building_id) {
-            api.get('/units?building_id=' + form.building_id).then(({ data }) => setUnits(data.data || []));
+            api.get('/units?building_id=' + form.building_id + '&status=available').then(({ data }) => setUnits(data.data || []));
         } else {
             setUnits([]);
         }
@@ -54,8 +54,20 @@ export function TenantForm() {
 
     const handleChange = (e) => {
         const { name, value, type, checked } = e.target;
-        setForm((f) => ({ ...f, [name]: type === 'checkbox' ? checked : value }));
-        if (name === 'building_id') setForm((f) => ({ ...f, unit_id: '' }));
+        setForm((f) => {
+            const newForm = { ...f, [name]: type === 'checkbox' ? checked : value };
+            if (name === 'building_id') {
+                newForm.unit_id = '';
+                newForm.advance_required = '0';
+            }
+            if (name === 'unit_id' && value) {
+                const selectedUnit = units.find(u => u.id == value);
+                if (selectedUnit) {
+                    newForm.advance_required = selectedUnit.advance_required || '0';
+                }
+            }
+            return newForm;
+        });
     };
 
     const handlePhotoChange = (e) => {

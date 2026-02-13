@@ -14,7 +14,6 @@ export function BuildingForm() {
         description: '',
         status: 'active',
     });
-    const [imageFile, setImageFile] = useState(null);
 
     const handleChange = (e) => {
         const { name, value } = e.target;
@@ -26,10 +25,7 @@ export function BuildingForm() {
         setError('');
         setSaving(true);
         try {
-            const data = new FormData();
-            Object.entries(form).forEach(([k, v]) => data.append(k, v));
-            if (imageFile) data.append('image', imageFile);
-            await api.post('/buildings', data, { headers: { 'Content-Type': 'multipart/form-data' } });
+            await api.post('/buildings', form);
             navigate('/buildings');
         } catch (err) {
             setError(err.response?.data?.message || err.response?.data?.errors?.name?.[0] || 'Failed to save.');
@@ -60,16 +56,8 @@ export function BuildingForm() {
                     </select>
                 </div>
                 <div>
-                    <label className="block text-sm font-medium text-slate-700 mb-1">Address</label>
-                    <input name="address" value={form.address} onChange={handleChange} className="w-full rounded-sm border border-slate-300 px-3 py-2" />
-                </div>
-                <div>
                     <label className="block text-sm font-medium text-slate-700 mb-1">Location</label>
                     <input name="location" value={form.location} onChange={handleChange} className="w-full rounded-sm border border-slate-300 px-3 py-2" />
-                </div>
-                <div>
-                    <label className="block text-sm font-medium text-slate-700 mb-1">Image</label>
-                    <input type="file" accept="image/*" onChange={(e) => setImageFile(e.target.files?.[0] || null)} className="w-full rounded-sm border border-slate-300 px-3 py-2" />
                 </div>
                 <div>
                     <label className="block text-sm font-medium text-slate-700 mb-1">Description</label>
